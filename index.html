@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>讨论区 · 山水创客</title>
+<title>天河论坛</title>
 <meta name="theme-color" content="#15181d">
 <style>
 /* ============ 设计系统：纯扁平，无渐变无毛玻璃无阴影 ============ */
@@ -526,6 +526,15 @@ a{color:inherit;text-decoration:none}
   .mask{padding:0;align-items:flex-end}
   .modal{max-height:92vh}
 }
+/* GitHub 登录弹窗 */
+.gh-step{border-left:3px solid #15181d;padding-left:12px}
+.gh-step b{font-size:12.5px;font-weight:800;display:block;margin-bottom:6px}
+.gh-step p{font-size:12px;color:var(--ink2);line-height:1.8;margin-top:8px}
+.gh-step code{background:#eceef1;padding:1px 5px;font-size:11.5px}
+.gh-link{display:inline-block;margin:2px 0 4px;padding:9px 13px;background:#15181d;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none}
+.gh-link:hover{background:#2b313a}
+.gh-err{color:#c0392b;font-size:12px;font-weight:700;min-height:0;margin-top:8px;line-height:1.6}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -534,8 +543,8 @@ a{color:inherit;text-decoration:none}
   <!-- ============ 侧栏 ============ -->
   <aside class="side">
     <div class="brand">
-      <h1>讨论区</h1>
-      <p>SHANSHUI TALKS</p>
+      <h1>天河论坛</h1>
+      <p>TIANHE BBS</p>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot">
@@ -551,7 +560,7 @@ a{color:inherit;text-decoration:none}
         <span id="ghTxt">用 GitHub 登录</span>
       </button>
       <button class="tiny-btn" id="nameBtn">改个昵称 →</button>
-      <button class="tiny-btn" id="clBtn">更新日志 v0.5 →</button>
+      <button class="tiny-btn" id="clBtn">更新日志 v0.6 →</button>
     </div>
   </aside>
 
@@ -631,7 +640,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <p style="font-size:12px;color:var(--muted);line-height:1.7">
         不登录也能发言，昵称只存在你自己的浏览器里。<br>
-        用 GitHub 登录后，名字旁边会带一个黑色小标，证明是本人在说话。
+        用 GitHub 账号登录后，名字旁边会带黑色 GH 标，显示的是你真实的 GitHub 头像和用户名。
       </p>
     </div>
     <div class="mft">
@@ -647,35 +656,35 @@ a{color:inherit;text-decoration:none}
     <div class="mhd"><h2>GitHub 登录</h2><button class="x" data-close>×</button></div>
     <div class="mbd">
       <p style="font-size:13.5px;line-height:1.9;color:var(--ink2)">
-        登录后昵称旁会出现黑色 <span class="badge gh">GH</span> 标记，证明这条是你本人发的。
-        管理员还会多一个 <span class="badge adm">管理员</span> 金色标签，并且能删任何人的帖子和回复。
+        登录后昵称旁会出现黑色 <span class="badge gh">GH</span> 标记，管理员还会多一个 <span class="badge adm">管理员</span> 金色标签。
+        身份由 <b>GitHub 官方接口</b> 验证，不是模拟。
       </p>
 
       <div style="border:1.5px solid var(--line2);padding:14px;margin-top:16px">
-        <div style="font-size:11.5px;font-weight:800;color:#c0392b;letter-spacing:.5px;margin-bottom:10px">
-          ⚠ 现在是「本地模拟」，不是真登录
+        <div class="gh-step">
+          <b>① 去 GitHub 生成一个登录令牌（Token）</b>
+          <a class="gh-link" href="https://github.com/settings/tokens/new?scopes=read:user&description=%E5%A4%A9%E6%B2%B3%E8%AE%BA%E5%9D%9B%E7%99%BB%E5%BD%95" target="_blank" rel="noopener">打开 GitHub 令牌页面 →</a>
+          <p>页面里的 <b>Note</b> 和 <b>read:user</b> 已经帮你填好，滑到底点 <b>Generate token</b>，
+          复制那串 <code>ghp_</code> 开头的字符。</p>
         </div>
-        <p style="font-size:12.5px;line-height:1.8;color:var(--ink2);margin-bottom:12px">
-          真正的 GitHub 授权要后端换 token，还没接。这里填个用户名只是让你先看看效果——
-          <b>它不做任何验证，填谁都能填</b>。
-        </p>
-        <div class="fld" style="margin-bottom:10px">
-          <label>GitHub 用户名（模拟）</label>
-          <input type="text" id="ghIn" placeholder="比如 Shan-ui721" maxlength="39">
-        </div>
-        <div class="fld" style="margin-bottom:0">
-          <label>显示名称</label>
-          <input type="text" id="ghName" placeholder="留空就用用户名" maxlength="16">
+        <div class="gh-step" style="margin-top:14px">
+          <b>② 粘贴到下面，点「验证并登录」</b>
+          <div class="fld" style="margin-top:10px">
+            <label>GitHub 令牌</label>
+            <input type="password" id="ghTok" placeholder="ghp_… 或 github_pat_…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="gh-err" id="ghErr"></div>
         </div>
       </div>
 
       <p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8">
+        令牌只存在你这台设备的浏览器里，只用来向 api.github.com 读取你的头像和用户名。<br>
         不登录也完全可以发帖、回复、点赞，功能一个不少。
       </p>
     </div>
     <div class="mft">
       <button class="cancel" data-close>取消</button>
-      <button class="ok" id="ghDo">模拟登录</button>
+      <button class="ok" id="ghDo">验证并登录</button>
     </div>
   </div>
 </div>
@@ -751,7 +760,7 @@ function boardName(bid){
 function seed(){
   const now = Date.now(), M = 60000, H = 3600*M, D = 24*H;
   return {
-    me: { nm:'游客', ghid:null },
+    me: { nm:'游客', ghid:null, avatar:null, token:null },
     settings: { strict: true },   // true = 所有附件都要管理员复核
     liked: [],           // 已赞的帖子 id
     threads: [
@@ -861,6 +870,9 @@ function load(){
         });
         d.replies.forEach(r=> (r.files||[]).forEach(f=>{ if(!f.state) f.state = 'approved'; }));
         if(!d.settings) d.settings = { strict:true };
+        if(!d.me || typeof d.me !== 'object') d.me = { nm:'游客', ghid:null };
+        if(!('avatar' in d.me)) d.me.avatar = null;
+        if(!('token' in d.me))  d.me.token = null;
         return d;
       }
     }
@@ -1154,7 +1166,15 @@ function renderMe(){
   document.getElementById('mSub').textContent = DB.me.ghid
     ? '已用 GitHub 登录 · @' + DB.me.ghid
     : '未登录 · 可匿名发言';
-  document.getElementById('mAv').textContent = (nm || '游').slice(0,1).toUpperCase();
+  const av = document.getElementById('mAv');
+  if(DB.me.avatar){
+    av.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = DB.me.avatar; img.alt = '';
+    av.appendChild(img);
+  } else {
+    av.textContent = (nm || '游').slice(0,1).toUpperCase();
+  }
   document.getElementById('mBadge').innerHTML = badgeHTML({ ghid: DB.me.ghid });
   const btn = document.getElementById('ghBtn');
   btn.classList.toggle('on', !!DB.me.ghid);
@@ -1565,6 +1585,15 @@ function renderReview(){
    全屏更新日志
    ============================================================ */
 const CHANGELOG = [
+  { v:'0.6', date:'2026-12-14 22:15', c:'#1f7a4f',
+    ttl:'改名天河论坛 · 真 GitHub 登录',
+    items:[
+      ['new','站名改为「天河论坛」'],
+      ['new','真的用 GitHub 账号登录：令牌交给 GitHub 官方接口验明正身'],
+      ['new','登录后显示真实 GitHub 头像和用户名'],
+      ['new','令牌只存在自己浏览器里，退出登录即清除'],
+      ['new','删掉「本地模拟登录」'],
+    ]},
   { v:'0.5', date:'2026-12-14 18:50', c:'#7c5cff',
     ttl:'两级审核上线',
     items:[
@@ -1803,36 +1832,81 @@ document.getElementById('nOk').onclick = ()=>{
   if(route.view === 'detail') renderDetail(route.tid); else renderList();
 };
 
-/* ---- GitHub 登录（占位，等后端） ---- */
+/* ---- GitHub 登录：真验证（GitHub 官方 REST API，无需后端） ---- */
+const GH_API = 'https://api.github.com';
+
+// 拿令牌找 GitHub 要「我是谁」：200 = 真账号，401 = 令牌无效
+function ghWhoAmI(token){
+  return fetch(GH_API + '/user', {
+    headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+  }).then(r=>{
+    if(r.status === 401){ const e = new Error('令牌无效或已过期'); e.code = 401; throw e; }
+    if(!r.ok){ const e = new Error('GitHub 返回 ' + r.status); e.code = r.status; throw e; }
+    return r.json();
+  });
+}
+
+function ghApplyUser(u, token){
+  DB.me.ghid   = u.login;
+  DB.me.nm     = String(u.name || u.login).slice(0, 16);
+  DB.me.avatar = u.avatar_url || null;
+  DB.me.token  = token;
+}
+
 document.getElementById('ghBtn').onclick = ()=>{
   if(DB.me.ghid){
     if(!confirm('退出 GitHub 登录？退出后仍然可以匿名发言。')) return;
-    DB.me.ghid = null; DB.me.nm = '游客';
+    DB.me = { nm:'游客', ghid:null, avatar:null, token:null };
     GUARD.last = { thread:0, reply:0 }; GUARD.hits = []; GUARD.bannedUntil = 0;
     save(); renderMe(); toast('已退出登录');
     renderNav();
     if(route.view === 'detail') renderDetail(route.tid); else renderList();
     return;
   }
-  document.getElementById('ghIn').value = DB.me.ghid || '';
-  document.getElementById('ghName').value = (DB.me.nm && DB.me.nm !== '游客') ? DB.me.nm : '';
+  document.getElementById('ghTok').value = '';
+  document.getElementById('ghErr').textContent = '';
   document.getElementById('mGh').classList.add('on');
 };
 
-// 本地模拟登录（真登录要等后端）
-document.getElementById('ghDo').onclick = ()=>{
-  const gh = document.getElementById('ghIn').value.trim().replace(/^@/,'');
-  if(!gh){ toast('先填个 GitHub 用户名'); return; }
-  if(!/^[A-Za-z0-9-]{1,39}$/.test(gh)){ toast('用户名只能是字母、数字、连字符'); return; }
-  const showName = document.getElementById('ghName').value.trim() || gh;
-  DB.me.ghid = gh;
-  DB.me.nm = showName.slice(0,16);
-  save(); renderMe();
-  document.getElementById('mGh').classList.remove('on');
-  toast(isAdmin(DB.me) ? '已登录 · 管理员权限已开启' : '已登录');
-  renderNav();
-  if(route.view === 'detail') renderDetail(route.tid); else renderList();
+// 点「验证并登录」：令牌交给 GitHub 官方接口核验，通过才登录
+document.getElementById('ghDo').onclick = async ()=>{
+  const inp = document.getElementById('ghTok');
+  const err = document.getElementById('ghErr');
+  const btn = document.getElementById('ghDo');
+  const tok = inp.value.trim();
+  err.textContent = '';
+  if(!tok){ err.textContent = '先把 GitHub 生成的令牌粘贴进来'; return; }
+  if(!/^(ghp_|github_pat_|gho_|ghu_)/.test(tok)){ err.textContent = '这不像 GitHub 令牌（应以 ghp_ 或 github_pat_ 开头）'; return; }
+  btn.disabled = true; btn.textContent = '验证中…';
+  try{
+    const u = await ghWhoAmI(tok);
+    ghApplyUser(u, tok);
+    save(); renderMe();
+    document.getElementById('mGh').classList.remove('on');
+    toast(isAdmin(DB.me) ? '已登录 GitHub @' + u.login + ' · 管理员权限已开启' : '已登录 GitHub @' + u.login);
+    renderNav();
+    if(route.view === 'detail') renderDetail(route.tid); else renderList();
+  }catch(e){
+    err.textContent = '登录失败：' + ((e && e.message) ? e.message : e) + '（检查令牌是否复制完整）';
+  }finally{
+    btn.disabled = false; btn.textContent = '验证并登录';
+  }
 };
+
+// 打开页面时静默复核一次：只有 401（令牌被撤销/过期）才退出登录
+if(DB.me.token && DB.me.ghid){
+  ghWhoAmI(DB.me.token).then(u=>{
+    DB.me.ghid   = u.login;
+    DB.me.nm     = String(u.name || u.login).slice(0, 16);
+    DB.me.avatar = u.avatar_url || null;
+    save(); renderMe();
+  }).catch(e=>{
+    if(e && e.code === 401){
+      DB.me = { nm:'游客', ghid:null, avatar:null, token:null };
+      save(); renderMe(); toast('GitHub 登录已过期，请重新登录');
+    }
+  });
+}
 
 /* ---- 上传：选文件 → 过审 → 挂在帖子/回复上 ---- */
 let pending = [];        // 本次待上传的附件
