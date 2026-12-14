@@ -1,0 +1,1983 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>讨论区 · 山水创客</title>
+<meta name="theme-color" content="#15181d">
+<style>
+/* ============ 设计系统：纯扁平，无渐变无毛玻璃无阴影 ============ */
+:root{
+  --ink:#14171c;
+  --ink2:#3d434e;
+  --muted:#7b8494;
+  --line:#e6e8ec;
+  --line2:#d5d9df;
+  --bg:#f4f5f7;
+  --card:#ffffff;
+  --side:#15181d;
+  --side2:#1f242b;
+  --r:2px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ============ 布局 ============ */
+.app{display:flex;min-height:100vh}
+
+/* ============ 侧栏：大色块 ============ */
+.side{
+  width:248px;flex:0 0 248px;background:var(--side);color:#fff;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{padding:26px 20px 20px}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.5px;line-height:1.2}
+.brand p{font-size:11px;color:#6d7788;letter-spacing:2px;margin-top:7px;text-transform:uppercase}
+
+/* 板块大色块 */
+.nav{padding:0 0 8px;flex:1;overflow-y:auto}
+.nav::-webkit-scrollbar{width:0}
+.blk{
+  display:flex;align-items:center;gap:11px;
+  width:100%;padding:18px 20px;
+  font-size:14.5px;font-weight:650;
+  background:var(--c);color:#fff;   /* 整块实色，无圆角无阴影 */
+  border:0;position:relative;text-align:left;
+  transition:padding-left .16s ease, filter .16s ease;
+}
+.blk+.blk{margin-top:2px}
+.blk .dot{width:7px;height:7px;background:#fff;flex:0 0 7px;opacity:.85}
+.blk .cnt{margin-left:auto;font-size:11.5px;font-weight:700;opacity:.7;font-variant-numeric:tabular-nums}
+.blk:hover{filter:brightness(1.1)}
+.blk.on{padding-left:28px}
+.blk.on .dot{width:12px;height:12px;flex-basis:12px;opacity:1}
+.blk.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#fff}
+/* 子专区（基岩版 / Java 版 / 网易版 / 模组）：缩进 + 左侧引导线 */
+.blk.sub{padding-left:38px;font-size:13.5px;font-weight:600}
+.blk.sub .dot{width:6px;height:6px;flex:0 0 6px;opacity:.65}
+.blk.sub::after{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:rgba(0,0,0,.22)}
+.blk.sub.on{padding-left:46px}
+.blk.sub.on::after{background:rgba(0,0,0,.4)}
+
+/* 侧栏底部 */
+.side-foot{padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #262b33}
+.me{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.ava{
+  width:32px;height:32px;flex:0 0 32px;background:#2f353f;
+  display:grid;place-items:center;font-size:13px;font-weight:800;color:#c8d0dd;
+}
+.me-txt{flex:1;min-width:0}
+.me-txt b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-txt span{font-size:10.5px;color:#6d7788;display:block;margin-top:1px}
+.gh-btn{
+  width:100%;padding:11px;background:#fff;color:#15181d;
+  font-size:12.5px;font-weight:800;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.gh-btn:hover{background:#e8ebef}
+.gh-btn.on{background:#24292f;color:#fff}
+.tiny-btn{
+  font-size:11px;color:#8a94a5;margin-top:9px;display:block;width:100%;text-align:center;
+  padding:6px 0;border-top:1px solid #262b33;
+}
+.tiny-btn:hover{color:#fff}
+
+/* 身份徽标 */
+.badge{
+  display:inline-block;font-size:9.5px;font-weight:800;line-height:1.5;
+  padding:1px 5px;letter-spacing:.4px;vertical-align:1px;
+}
+.badge.gh{background:#24292f;color:#fff}
+.badge.adm{background:#f0b400;color:#1a1200}
+.badge.new{background:#2eb872;color:#fff}
+
+/* ================= 游戏专区：官网下载墙 ================= */
+.dlwall{
+  background:var(--card);border:1px solid var(--line);
+  padding:18px;margin-bottom:18px;
+}
+.dlwall-hd{
+  display:flex;align-items:center;gap:9px;margin-bottom:4px;
+}
+.dlwall-hd b{font-size:14px;font-weight:800}
+.dlwall-hd span{font-size:11.5px;color:var(--muted)}
+.dlwall-note{
+  font-size:11.5px;color:var(--muted);line-height:1.7;margin:8px 0 14px;
+  border-left:3px solid var(--line2);padding-left:10px;
+}
+.dlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px}
+.gcard{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 13px;background:#fff;border:1px solid var(--line);
+  cursor:pointer;transition:background .12s;
+}
+.gcard:hover{background:#fafbfc}
+.gcard:active{background:#f2f4f7}
+.gicon{
+  width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+  font-size:18px;background:var(--c);color:#fff;
+}
+.ginfo{flex:1;min-width:0}
+.gname{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnote{font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.garrow{font-size:14px;color:var(--muted);flex:0 0 auto}
+
+/* ================= 上传 / 附件 ================= */
+.rulebox{
+  border:1.5px solid #e8b400;background:#fffbe8;
+  padding:12px 13px;margin-bottom:12px;
+}
+.rulebox .rt{
+  font-size:11.5px;font-weight:800;color:#8a6a00;letter-spacing:.4px;margin-bottom:6px;
+}
+.rulebox p{font-size:12px;color:#6b5310;line-height:1.75}
+.rulecheck{
+  display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;
+  font-size:12px;color:#6b5310;font-weight:700;line-height:1.6;
+}
+.rulecheck input{width:16px;height:16px;flex:0 0 16px;margin-top:2px;accent-color:#1a1200}
+
+.upzone{
+  border:1.5px dashed var(--line2);background:#fafbfc;
+  padding:14px;text-align:center;cursor:pointer;transition:all .14s;
+}
+.upzone:hover{border-color:var(--ink);background:#fff}
+.upzone b{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+.upzone span{font-size:11.5px;color:var(--muted)}
+.upzone.drag{border-color:var(--ink);background:#eef1f5}
+
+/* 审核结果 */
+.bot{
+  display:flex;gap:10px;padding:11px 13px;margin-top:10px;font-size:12.5px;line-height:1.7;
+  border-left:4px solid var(--bc);background:var(--bgc);color:var(--btc);
+}
+.bot .bic{font-size:14px;flex:0 0 auto;line-height:1.4}
+.bot b{font-weight:800}
+
+/* 附件条 */
+.att{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;background:#f2f4f7;border:1px solid var(--line);
+  font-size:12.5px;margin-top:8px;
+}
+.att .aic{font-size:14px;flex:0 0 auto}
+.att .anm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.att .asz{color:var(--muted);font-size:11px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.att .arm{color:#c0392b;font-weight:800;flex:0 0 auto;padding:0 4px;font-size:14px}
+.att .arm:hover{color:#7b1f13}
+.att .adl{color:var(--ink);font-weight:800;flex:0 0 auto;font-size:11.5px;text-decoration:underline;text-underline-offset:2px}
+.att.pending{background:#fffbe8;border-color:#f0d98a}
+.att.rejected{background:#fdecec;border-color:#f0b4b4;opacity:.85}
+.att .state{
+  font-size:10px;font-weight:800;padding:1px 6px;flex:0 0 auto;
+}
+.att.pending .state{background:#e8a317;color:#fff}
+.att.rejected .state{background:#d33b3b;color:#fff}
+.att .adata{font-size:10.5px;color:var(--muted);flex:0 0 auto}
+.vbtn{
+  font-size:11.5px;font-weight:800;padding:5px 11px;flex:0 0 auto;
+}
+.vbtn.ok{background:#2eb872;color:#fff}
+.vbtn.no{background:#d33b3b;color:#fff}
+.vbtn:hover{filter:brightness(1.08)}
+
+/* ================= 审核台 ================= */
+.review-top{
+  background:var(--card);border:1px solid var(--line);padding:18px;margin-bottom:16px;
+}
+.review-top h3{font-size:15px;font-weight:800;margin-bottom:6px}
+.review-top p{font-size:12.5px;color:var(--muted);line-height:1.8}
+.rv-stat{display:flex;gap:2px;margin-top:14px}
+.rv-stat div{
+  flex:1;padding:12px 14px;background:#f2f4f7;border:1px solid var(--line);
+}
+.rv-stat b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.rv-stat span{font-size:11px;color:var(--muted)}
+.rv-item{
+  background:var(--card);border:1px solid var(--line);
+  padding:15px 17px;margin-bottom:2px;
+}
+.rv-hd{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.rv-hd .rvi{font-size:17px;flex:0 0 auto;line-height:1.5}
+.rv-hd .rvn{flex:1;min-width:0}
+.rv-hd .rvf{font-size:13.5px;font-weight:700;word-break:break-all}
+.rv-hd .rvm{font-size:11.5px;color:var(--muted);margin-top:3px}
+.rv-bot{
+  font-size:11.5px;line-height:1.7;margin-top:9px;padding:8px 11px;
+  border-left:3px solid var(--bc);background:var(--bgc);color:var(--btc);
+}
+.rv-act{display:flex;gap:8px;margin-top:11px;align-items:center;flex-wrap:wrap}
+.rv-act .link{font-size:11.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.rv-act .link:hover{color:var(--ink)}
+.rv-none{
+  background:var(--card);border:1px solid var(--line);padding:56px 20px;text-align:center;
+}
+.rv-none b{display:block;font-size:14px;margin-bottom:5px}
+.rv-none span{font-size:12px;color:var(--muted)}
+
+/* 模式开关 */
+.modetog{
+  display:flex;align-items:center;gap:10px;margin-top:14px;
+  border-top:1px solid var(--line);padding-top:13px;
+}
+.modetog .mt-t{flex:1;font-size:12px;color:var(--ink2);line-height:1.6}
+.modetog .mt-t b{display:block;font-size:12.5px;margin-bottom:2px}
+.switch{
+  width:44px;height:24px;flex:0 0 44px;background:#cfd5de;position:relative;cursor:pointer;
+  transition:background .15s;
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;
+  transition:transform .15s;
+}
+.switch.on{background:var(--ink)}
+.switch.on::after{transform:translateX(20px)}
+
+/* ============ 主区 ============ */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.top{
+  position:sticky;top:0;z-index:20;background:var(--card);
+  border-bottom:1px solid var(--line);
+  padding:14px 26px;display:flex;align-items:center;gap:14px;
+}
+.ttl{font-size:16px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.ttl i{font-style:normal;color:var(--muted);font-weight:600;font-size:13px;margin-left:8px}
+.search{
+  margin-left:auto;display:flex;align-items:center;
+  border:1.5px solid var(--line2);background:#fff;height:38px;flex:0 1 320px;
+}
+.search input{
+  width:100%;border:0;outline:0;background:none;padding:0 12px;font-size:13px;
+}
+.search input::placeholder{color:#a9b1bd}
+.search .ic{padding:0 0 0 12px;color:#a9b1bd;font-size:13px}
+
+.sortbar{display:flex;gap:2px;margin-left:auto}
+.sortbar button{
+  padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--muted);
+  border:1.5px solid transparent;
+}
+.sortbar button.on{color:var(--ink);border-color:var(--ink);background:#fff}
+.sortbar button:hover:not(.on){color:var(--ink)}
+
+.write-btn{
+  background:var(--ink);color:#fff;padding:11px 20px;
+  font-size:13px;font-weight:800;white-space:nowrap;flex:0 0 auto;
+}
+.write-btn:hover{background:#000}
+
+/* 内容滚动区 */
+.body{padding:22px 26px 60px;max-width:1000px;width:100%}
+
+/* ============ 帖子列表 ============ */
+.list{background:var(--card);border:1px solid var(--line)}
+.thread{
+  display:flex;gap:14px;padding:17px 18px;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;position:relative;
+  transition:background .12s;
+}
+.thread:last-child{border-bottom:0}
+.thread:hover{background:#fafbfc}
+.thread.pin{background:#fffdf5}
+.tbar{width:4px;flex:0 0 4px;background:var(--c);align-self:stretch}
+.tmain{flex:1;min-width:0}
+.trow1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tboard{
+  font-size:10.5px;font-weight:800;color:#fff;background:var(--c);
+  padding:2px 7px;letter-spacing:.4px;
+}
+.pintag{font-size:10.5px;font-weight:800;color:#fff;background:#e0a800;padding:2px 7px}
+.ttitle{font-size:15.5px;font-weight:700;line-height:1.45;color:var(--ink);word-break:break-word}
+.thread:hover .ttitle{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.texc{
+  font-size:12.5px;color:var(--muted);margin-top:5px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.tmeta{display:flex;align-items:center;gap:14px;margin-top:9px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.tmeta b{font-weight:700;color:var(--ink2)}
+.tmeta .ghmini{background:#24292f;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;letter-spacing:.3px}
+.tstat{display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums}
+
+/* 空状态 */
+.empty{
+  background:var(--card);border:1px solid var(--line);
+  padding:60px 20px;text-align:center;color:var(--muted);
+}
+.empty b{display:block;font-size:15px;color:var(--ink2);margin-bottom:6px}
+
+/* ============ 详情 ============ */
+.back{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+  color:var(--muted);margin-bottom:15px;
+}
+.back:hover{color:var(--ink)}
+
+.post{background:var(--card);border:1px solid var(--line)}
+.post-hd{padding:22px 22px 0}
+.post-bd{padding:16px 22px 22px;font-size:14.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;color:var(--ink2)}
+.post-ft{
+  padding:12px 22px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fafbfc;
+}
+.who{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.who .ava{width:26px;height:26px;flex-basis:26px;font-size:11px}
+.who b{font-weight:700}
+.who span{color:var(--muted);font-size:11.5px}
+
+.lk{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1.5px solid var(--line2);padding:6px 12px;font-size:12.5px;font-weight:700;
+  color:var(--ink2);background:#fff;
+}
+.lk:hover{border-color:var(--ink)}
+.lk.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.del{font-size:12px;font-weight:700;color:#c0392b;padding:6px 10px;margin-left:auto}
+.del:hover{background:#fdecea}
+
+/* 回复 */
+.reply-hd{
+  margin:24px 0 10px;display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:800;
+}
+.reply-hd .n{background:var(--ink);color:#fff;padding:1px 8px;font-size:11.5px}
+.reply{background:var(--card);border:1px solid var(--line);padding:16px 18px;margin-bottom:2px}
+.reply .rbody{font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-top:10px;color:var(--ink2)}
+.reply .rft{display:flex;align-items:center;gap:10px;margin-top:12px}
+.floor{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* 写回复 */
+.composer{background:var(--card);border:1px solid var(--line);padding:16px 18px;margin-top:14px}
+.composer textarea{width:100%;border:0;outline:0;resize:vertical;min-height:78px;font-size:14px;line-height:1.7}
+.composer textarea::placeholder{color:#a9b1bd}
+.cft{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.cft .hint{font-size:11.5px;color:var(--muted)}
+.send{margin-left:auto;background:var(--ink);color:#fff;padding:9px 20px;font-size:12.5px;font-weight:800}
+.send:hover{background:#000}
+
+/* ============ 弹窗 ============ */
+.mask{
+  position:fixed;inset:0;background:rgba(15,18,23,.55);z-index:60;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.mask.on{display:flex}
+.modal{
+  background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;
+  border:1px solid var(--ink);
+}
+.mhd{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.mhd h2{font-size:15px;font-weight:800}
+.mhd .x{margin-left:auto;font-size:20px;color:var(--muted);line-height:1;padding:0 4px}
+.mhd .x:hover{color:var(--ink)}
+.mbd{padding:20px 22px}
+.fld{margin-bottom:16px}
+.fld label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.6px;margin-bottom:7px;text-transform:uppercase}
+.fld input,.fld textarea,.fld select{
+  width:100%;border:1.5px solid var(--line2);padding:11px 12px;font-size:14px;outline:0;background:#fff;
+}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--ink)}
+.fld textarea{min-height:150px;resize:vertical;line-height:1.7}
+.board-pick{display:flex;gap:2px;flex-wrap:wrap}
+.board-pick button{
+  padding:9px 15px;font-size:12.5px;font-weight:700;color:#fff;background:var(--c);opacity:.55;
+}
+.board-pick button.on{opacity:1;outline:3px solid var(--ink);outline-offset:-3px}
+.mft{padding:14px 22px 20px;display:flex;gap:10px;align-items:center}
+.mft .cancel{font-size:12.5px;font-weight:700;color:var(--muted);padding:9px 16px}
+.mft .cancel:hover{color:var(--ink)}
+.mft .ok{margin-left:auto;background:var(--ink);color:#fff;padding:11px 26px;font-size:13px;font-weight:800}
+.mft .ok:hover{background:#000}
+.mft .ok:disabled{background:#b8bfca;cursor:not-allowed}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:var(--ink);color:#fff;padding:11px 20px;font-size:13px;font-weight:600;
+  z-index:99;opacity:0;pointer-events:none;transition:all .22s;max-width:calc(100vw - 40px);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ================= 全屏更新日志 ================= */
+.cl-screen{
+  position:fixed;inset:0;z-index:90;background:#fff;
+  display:none;flex-direction:column;
+}
+.cl-screen.on{display:flex}
+.cl-bar{
+  background:var(--ink);color:#fff;padding:16px 22px;
+  display:flex;align-items:center;flex:0 0 auto;
+  padding-top:calc(16px + env(safe-area-inset-top));
+}
+.cl-bar h2{font-size:18px;font-weight:800;letter-spacing:1px}
+.cl-bar h2 span{font-size:10px;color:#7b8494;letter-spacing:3px;margin-left:10px;font-weight:700}
+.cl-close{
+  margin-left:auto;background:#fff;color:var(--ink);
+  padding:9px 18px;font-size:12.5px;font-weight:800;
+}
+.cl-close:hover{background:#e8ebef}
+.cl-body{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:24px 22px 60px;
+}
+.cl-inner{max-width:820px;margin:0 auto}
+
+.cl-item{
+  border-left:5px solid var(--c);background:var(--card);
+  border-top:1px solid var(--line);border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:18px 20px;margin-bottom:14px;
+}
+.cl-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.cl-ver{
+  background:var(--c);color:#fff;font-size:13px;font-weight:800;
+  padding:3px 10px;letter-spacing:.5px;
+}
+.cl-date{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cl-ttl{font-size:16px;font-weight:800;margin-bottom:12px;line-height:1.4}
+.cl-list{list-style:none}
+.cl-list li{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:13.5px;line-height:1.75;color:var(--ink2);
+  padding:5px 0;
+}
+.cl-tag{
+  flex:0 0 auto;font-size:10.5px;font-weight:800;color:#fff;
+  padding:2px 7px;margin-top:3px;line-height:1.5;
+}
+.cl-tag.new{background:#2eb872}
+.cl-tag.fix{background:#d33b3b}
+.cl-tag.tune{background:#e8a317}
+
+.cl-foot{
+  text-align:center;font-size:11.5px;color:var(--muted);
+  line-height:1.8;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);
+}
+
+@media (max-width:820px){
+  .cl-body{padding:16px 12px 50px}
+  .cl-item{padding:15px 15px;margin-bottom:10px}
+  .cl-ttl{font-size:15px}
+  .cl-bar{padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
+  .cl-bar h2{font-size:16px}
+  .cl-close{padding:8px 14px}
+}
+
+/* ============ 移动端 ============ */
+@media (max-width:820px){
+  .app{flex-direction:column}
+  .side{
+    width:100%;flex:0 0 auto;height:auto;position:static;
+    display:block;padding-bottom:0;
+  }
+  .brand{padding:16px 16px 12px;display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:17px}
+  .brand p{margin-top:0;font-size:9.5px}
+  .nav{
+    display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;padding:0 0 2px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .nav::-webkit-scrollbar{display:none}
+  .blk{
+    flex:0 0 auto;padding:11px 16px;font-size:13px;gap:8px;
+  }
+  .blk+.blk{margin-top:0}
+  .blk.on{padding-left:16px}
+  .blk.on::before{left:0;right:0;top:auto;bottom:0;width:auto;height:3px}
+  .blk.sub{padding:11px 13px;font-size:12.5px}
+  .blk.sub.on{padding-left:13px}
+  .blk.sub::after{display:none}
+  .blk.sub .dot{width:5px;height:5px;flex-basis:5px}
+  .blk .cnt{display:none}
+  .side-foot{
+    display:flex;align-items:center;gap:10px;padding:10px 16px;
+    border-top:1px solid #262b33;background:var(--side);
+  }
+  .me{margin-bottom:0;flex:1;min-width:0}
+  .gh-btn{width:auto;flex:0 0 auto;padding:9px 14px;font-size:12px}
+  .side-foot{flex-wrap:wrap}
+  .tiny-btn{display:block;flex:0 0 100%;text-align:left;border-top:none;padding:2px 0;margin-top:0;font-size:11px}
+  .top{padding:11px 16px;flex-wrap:wrap;gap:10px}
+  .search{flex:1 1 100%;order:3;margin-left:0;height:36px}
+  .ttl{font-size:15px}
+  .write-btn{padding:10px 16px;font-size:12.5px;margin-left:auto}
+  .sortbar{margin-left:0;order:4;flex:1 1 100%}
+  .sortbar button{flex:1;text-align:center;padding:7px 0}
+  .body{padding:14px 12px 50px}
+  .thread{padding:14px 14px;gap:11px}
+  .ttitle{font-size:15px}
+  .post-hd{padding:18px 16px 0}
+  .post-bd{padding:14px 16px 18px;font-size:14px}
+  .post-ft{padding:11px 16px}
+  .reply{padding:14px 16px}
+  .composer{padding:14px 16px}
+  .modal{border:0;max-height:100vh}
+  .mask{padding:0;align-items:flex-end}
+  .modal{max-height:92vh}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 侧栏 ============ -->
+  <aside class="side">
+    <div class="brand">
+      <h1>讨论区</h1>
+      <p>SHANSHUI TALKS</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="me">
+        <div class="ava" id="mAv">游</div>
+        <div class="me-txt">
+          <b><span id="mName">游客</span> <span id="mBadge"></span></b>
+          <span id="mSub">未登录 · 可匿名发言</span>
+        </div>
+      </div>
+      <button class="gh-btn" id="ghBtn">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span id="ghTxt">用 GitHub 登录</span>
+      </button>
+      <button class="tiny-btn" id="nameBtn">改个昵称 →</button>
+      <button class="tiny-btn" id="clBtn">更新日志 v0.5 →</button>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <main class="main">
+    <div class="top" id="top">
+      <div class="ttl" id="ttl">全部讨论</div>
+      <div class="search">
+        <span class="ic">🔍</span>
+        <input type="text" id="q" placeholder="搜索标题或内容…">
+      </div>
+      <div class="sortbar" id="sortbar">
+        <button class="on" data-sort="new">最新</button>
+        <button data-sort="hot">最热</button>
+        <button data-sort="reply">回复多</button>
+      </div>
+      <button class="write-btn" id="rvBtn" style="display:none;background:#f0b400;color:#1a1200">审核台 <span id="rvNum">0</span></button>
+      <button class="write-btn" id="writeBtn">＋ 发帖</button>
+    </div>
+    <div class="body" id="view"></div>
+  </main>
+</div>
+
+<!-- 发帖弹窗 -->
+<div class="mask" id="mNew">
+  <div class="modal">
+    <div class="mhd"><h2 id="newTitle">发新帖</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <div class="fld">
+        <label>选个板块</label>
+        <div class="board-pick" id="pick"></div>
+      </div>
+      <div class="fld">
+        <label>标题</label>
+        <input type="text" id="fTitle" placeholder="一句话说清你要聊什么" maxlength="80">
+      </div>
+      <div class="fld">
+        <label>正文</label>
+        <textarea id="fBody" placeholder="想说的话写在这里…" maxlength="6000"></textarea>
+      </div>
+
+      <div class="fld" style="margin-bottom:0">
+        <label>附件（可选）</label>
+        <div class="rulebox">
+          <div class="rt">⚠ 上传前必读</div>
+          <p>只允许上传自己做的文件，禁止上传官方安装包。</p>
+          <p style="margin-top:6px">官方游戏客户端请到「游戏专区」点官网链接下载，不要传到这里。</p>
+          <label class="rulecheck">
+            <input type="checkbox" id="agree">
+            <span>我确认这个文件是我自己做的，不是官方安装包、不是破解版</span>
+          </label>
+        </div>
+        <div class="upzone" id="upzone">
+          <b>点这里选文件</b>
+          <span id="upHint">zip / mcpack / mcaddon / 图片 / 文本，单个最大 2 MB</span>
+        </div>
+        <input type="file" id="fileInput" style="display:none">
+        <div id="fileList"></div>
+        <div id="botOut"></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="cancel" data-close>取消</button>
+      <button class="ok" id="fOk" disabled>发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- 昵称弹窗 -->
+<div class="mask" id="mName">
+  <div class="modal" style="max-width:420px">
+    <div class="mhd"><h2>你的昵称</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <div class="fld">
+        <label>昵称（不用真名）</label>
+        <input type="text" id="nInput" placeholder="比如：山西老铁、MC搬运工" maxlength="16">
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.7">
+        不登录也能发言，昵称只存在你自己的浏览器里。<br>
+        用 GitHub 登录后，名字旁边会带一个黑色小标，证明是本人在说话。
+      </p>
+    </div>
+    <div class="mft">
+      <button class="cancel" data-close>取消</button>
+      <button class="ok" id="nOk">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- GitHub 登录 -->
+<div class="mask" id="mGh">
+  <div class="modal" style="max-width:480px">
+    <div class="mhd"><h2>GitHub 登录</h2><button class="x" data-close>×</button></div>
+    <div class="mbd">
+      <p style="font-size:13.5px;line-height:1.9;color:var(--ink2)">
+        登录后昵称旁会出现黑色 <span class="badge gh">GH</span> 标记，证明这条是你本人发的。
+        管理员还会多一个 <span class="badge adm">管理员</span> 金色标签，并且能删任何人的帖子和回复。
+      </p>
+
+      <div style="border:1.5px solid var(--line2);padding:14px;margin-top:16px">
+        <div style="font-size:11.5px;font-weight:800;color:#c0392b;letter-spacing:.5px;margin-bottom:10px">
+          ⚠ 现在是「本地模拟」，不是真登录
+        </div>
+        <p style="font-size:12.5px;line-height:1.8;color:var(--ink2);margin-bottom:12px">
+          真正的 GitHub 授权要后端换 token，还没接。这里填个用户名只是让你先看看效果——
+          <b>它不做任何验证，填谁都能填</b>。
+        </p>
+        <div class="fld" style="margin-bottom:10px">
+          <label>GitHub 用户名（模拟）</label>
+          <input type="text" id="ghIn" placeholder="比如 Shan-ui721" maxlength="39">
+        </div>
+        <div class="fld" style="margin-bottom:0">
+          <label>显示名称</label>
+          <input type="text" id="ghName" placeholder="留空就用用户名" maxlength="16">
+        </div>
+      </div>
+
+      <p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8">
+        不登录也完全可以发帖、回复、点赞，功能一个不少。
+      </p>
+    </div>
+    <div class="mft">
+      <button class="cancel" data-close>取消</button>
+      <button class="ok" id="ghDo">模拟登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全屏更新日志 -->
+<div class="cl-screen" id="clScreen">
+  <div class="cl-bar">
+    <h2>更新日志 <span>CHANGELOG</span></h2>
+    <button class="cl-close" id="clClose">✕ 关闭</button>
+  </div>
+  <div class="cl-body" id="clBody"><div class="cl-inner" id="clInner"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   数据层
+   ============================================================ */
+const KEY = 'forum_v1';
+
+const BOARDS = [
+  { id:'chat',        nm:'随便聊聊',  c:'#e5484d' },
+  { id:'mc-bedrock',  nm:'基岩版',    c:'#2eb872', g:'mc' },
+  { id:'mc-java',     nm:'Java 版',   c:'#d97b26', g:'mc' },
+  { id:'mc-netease',  nm:'网易版',    c:'#d33b3b', g:'mc' },
+  { id:'mc-mod',      nm:'模组专区',  c:'#7c5cff', g:'mc' },
+  { id:'game',        nm:'游戏专区',  c:'#0e8a8a', special:'games' },
+  { id:'code',        nm:'程序开发',  c:'#3b7dd8' },
+  { id:'help',        nm:'求帮助',    c:'#e8a317' },
+];
+
+/* ===== 游戏专区：全部指向官网，不放安装包 ===== */
+const GAMES = [
+  { nm:'我的世界（中国版）', note:'网易官方 · 国内免费下载', ic:'🟩', c:'#2eb872', url:'https://mc.163.com/' },
+  { nm:'Minecraft 国际版',   note:'官方正版 · 买断付费',   ic:'🧱', c:'#7c5cff', url:'https://www.minecraft.net/zh-hans' },
+  { nm:'原神',               note:'米哈游官方',           ic:'⚔️', c:'#4b8bff', url:'https://ys.mihoyo.com/' },
+  { nm:'三角洲行动',         note:'腾讯官方',             ic:'🎯', c:'#e5484d', url:'https://df.qq.com/' },
+  { nm:'和平精英',           note:'腾讯官方',             ic:'🪖', c:'#e8a317', url:'https://gp.qq.com/' },
+  { nm:'穿越火线',           note:'腾讯官方',             ic:'🔫', c:'#c0392b', url:'https://cf.qq.com/' },
+  { nm:'蛋仔派对',           note:'网易官方',             ic:'🥚', c:'#f0b400', url:'https://party.163.com/' },
+  { nm:'洛克王国：世界',     note:'腾讯官方',             ic:'🐉', c:'#22a06b', url:'https://rocom.qq.com/' },
+  { nm:'Phigros',            note:'鸽游 Pigeon Games 官方', ic:'🎵', c:'#a86bff', url:'https://pigeon-games.com/' },
+];
+// 管理员名单（比较时统一转小写）
+const ADMINS = ['shan-ui721'];
+function isAdmin(user){
+  const g = user && user.ghid;
+  return !!g && ADMINS.indexOf(String(g).toLowerCase()) >= 0;
+}
+function badgeHTML(user){
+  let h = '';
+  if(user && user.ghid) h += '<span class="badge gh">GH</span>';
+  if(isAdmin(user))     h += '<span class="badge adm">管理员</span>';
+  return h;
+}
+
+// 「我的世界」是分组标题，本身不单独发帖
+const GROUPS = { mc: { nm:'我的世界', c:'#1f7a4f' } };
+const BC = Object.fromEntries(BOARDS.map(b=>[b.id,b]));
+// 某条帖子是否属于当前选中的板块/分组
+function inBoard(t, bid){
+  if(bid === 'all') return true;
+  if(GROUPS[bid]) return t.board.indexOf(bid + '-') === 0;
+  return t.board === bid;
+}
+function boardName(bid){
+  if(bid === 'all') return '全部讨论';
+  if(GROUPS[bid]) return GROUPS[bid].nm;
+  return BC[bid] ? BC[bid].nm : '其他';
+}
+
+function seed(){
+  const now = Date.now(), M = 60000, H = 3600*M, D = 24*H;
+  return {
+    me: { nm:'游客', ghid:null },
+    settings: { strict: true },   // true = 所有附件都要管理员复核
+    liked: [],           // 已赞的帖子 id
+    threads: [
+      // ---- 基岩版 ----
+      { id:'t1', board:'mc-bedrock', title:'我那个果冻西瓜资源包，终于把新方块做出来了',
+        body:'之前只会拿现成贴图去盖原版方块，看着能用，但其实还是原版那个东西。\n这回试了行为包 + 资源包双包，真造了一个游戏里原本不存在的方块，创造模式物品栏里能直接拿到。\n\n坑有几个：\n1. 两个包的 UUID 不能重复，重复了游戏直接不认\n2. 行为包要写 dependencies 指向资源包\n3. 中文名字得放在 texts/zh_CN.lang 里，写 tile.命名空间:方块id.name\n4. 少启用一个包，方块就变成「未知」\n\n（Java 版这条路走不通，资源包只能改外观，加方块必须写模组编译。）',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-2*H, likes: 12, pinned:true, mine:true },
+      { id:'t2', board:'mc-bedrock', title:'1.26 之后基岩版是不是越来越往 Java 靠了',
+        body:'最近几个版本感觉基岩版在补 Java 早就有的东西：\n· 自定义方块终于能纯 JSON 写了\n· 命令语法越来越像\n· 甚至 UI 也在往经典靠\n\n但 Ore UI 那套硬编码的东西还是改不了，资源包动不了它。你们怎么看？',
+        author:{ nm:'MC搬运工', ghid:null }, ts: now-7*H, likes: 8, pinned:false, mine:false },
+      { id:'t7', board:'mc-bedrock', title:'手机端跑基岩版开服，PowerNukkitX 踩坑记录',
+        body:'用旧手机 Termux 起了个服务端，队友能进。\n\n几个坑：\n1. 服务端和客户端版本差一点点就连不上，协议号必须对上\n2. 手机系统会把后台进程杀掉，得给它设「无限制」\n3. 内网连不上是服务端问题，只有公网连不上才是端口映射问题\n\n现在 UDP 19132 稳定跑着，8 个人没问题。',
+        author:{ nm:'开服小王', ghid:null }, ts: now-11*H, likes: 9, pinned:false, mine:false },
+
+      // ---- Java 版 ----
+      { id:'t8', board:'mc-java', title:'26.4 只加了两个优化模组，帧率稳定 180',
+        body:'说真的我自己都没想到。机器不算新，但 26.4 本身优化比之前好不少，再加上两个性能模组，跑满配就稳住了。\n\n重点是别装一堆花里胡哨的模组，光影一开帧数腰斩。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-4*H, likes: 14, pinned:false, mine:true },
+      { id:'t9', board:'mc-java', title:'Java 版切创造为什么要打指令，不能弹个框选吗',
+        body:'看主播玩的时候，切换模式根本不用手打命令，直接弹个界面点一下就换了。\n\n我这边 /gamemode 1 又用不了，只能老老实实打 gamemode creative。手残党打一次错一次。',
+        author:{ nm:'手残党', ghid:null }, ts: now-9*H, likes: 6, pinned:false, mine:false },
+
+      // ---- 网易版 ----
+      { id:'t10', board:'mc-netease', title:'网易版为什么要打击免费模组',
+        body:'我理解平台要赚钱，但把免费模组按住不让传，最后受伤的是普通玩家。\n\n班里不想折腾的同学只能用平台给的，可选的东西越来越少。',
+        author:{ nm:'山西老铁', ghid:null }, ts: now-6*H, likes: 11, pinned:false, mine:false },
+      { id:'t11', board:'mc-netease', title:'注册网易版的时候实名认证还非得选中国大陆',
+        body:'合着这游戏在海外就没法玩了？\n\n我注册纯粹是想跟班里不折腾的同学一起玩，自己平时还是国际版。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-14*H, likes: 7, pinned:false, mine:true },
+
+      // ---- 模组专区 ----
+      { id:'t12', board:'mc-mod', title:'模组专区开了，基岩版和 Java 版的模组问题都发这儿',
+        body:'这个专区只聊模组，不分版本：\n\n· Java 版 → Fabric / NeoForge 模组、整合包、性能优化\n· 基岩版 → .mcaddon 附加包、行为包、资源包\n\n注意：网易版的东西别发这儿，那边有自己的专区。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-30*M, likes: 5, pinned:true, mine:true },
+      { id:'t13', board:'mc-mod', title:'Fabric 和 NeoForge 到底该选哪个',
+        body:'新手最容易卡在这。简单说：\n\n· 想玩优化、轻量、更新快 → Fabric\n· 想玩大型整合包、机械类模组多 → NeoForge\n\n两个别混装，混装基本必崩。',
+        author:{ nm:'模组老哥', ghid:null }, ts: now-5*H, likes: 13, pinned:false, mine:false },
+      { id:'t14', board:'mc-mod', title:'基岩版的 .mcaddon 到底是个什么东西',
+        body:'本质就是个 zip，改了后缀而已。里面套两个文件夹：一个行为包、一个资源包。\n\n点开就会自动导入，不用手动解压。想改就直接把后缀改回 .zip 解开。',
+        author:{ nm:'MC搬运工', ghid:null }, ts: now-18*H, likes: 8, pinned:false, mine:false },
+
+      // ---- 游戏专区 ----
+      { id:'t15', board:'game', title:'游戏专区开了，官网链接都整理在上面了',
+        body:'上面那张卡片墙，点哪个都直接去官方网站，下的就是正版。\n\n为什么不放安装包？因为安装包的版权是游戏公司的，论坛转载就是侵权。放官网链接效果一样，还不用担心哪天被投诉下架。\n\n如果哪个官网链接失效了，在这儿说一声。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-25*M, likes: 6, pinned:true, mine:true },
+      { id:'t16', board:'game', title:'洛克王国世界的官网到底是 roco 还是 rocom',
+        body:'好多人搜到 roco.qq.com，那个是旧域名，打不开。\n\n正确的是 rocom.qq.com，官方公告里写的就是这个。别下错了。',
+        author:{ nm:'山西老铁', ghid:null }, ts: now-5*H, likes: 9, pinned:false, mine:false },
+
+      // ---- 其他 ----
+      { id:'t3', board:'code', title:'单文件 HTML 做到 6 万行是什么体验',
+        body:'最近在写一堆单文件小工具，全部塞一个 .html 里，不拆文件、不打包、不装依赖。\n\n好处是真的方便，双击就能跑，发给谁都能打开。\n坏处是改起来要命，一个函数名想改，得祈祷别撞名字。\n\n后来学乖了，用注释分区，像这样：\n/* ==== 数据层 ==== */\n/* ==== 渲染 ==== */\n至少能靠搜索快速跳。',
+        author:{ nm:'前端小王', ghid:null }, ts: now-1*D, likes: 15, pinned:false, mine:false },
+      { id:'t4', board:'help', title:'求助：GitHub Pages 在国内打开特别慢，有解吗',
+        body:'页面部署上去了，自己电脑打开还行，但手机 4G 下经常转圈十几秒，有时候直接失败。\n\n试过的：换 DNS、用 jsDelivr 挂静态资源、把图片压小。\n有没有更稳的办法？',
+        author:{ nm:'游客2333', ghid:null }, ts: now-1*D-3*H, likes: 5, pinned:false, mine:false },
+      { id:'t5', board:'chat', title:'你们班有几个人会自己配 Minecraft 的',
+        body:'我们班一个班，就我一个会折腾。别人想玩就直接网易版，模组皮肤全靠平台给。\n\n其实不是学不会，是没人愿意花那个时间。装个 Forge 都要看半天教程，第一次配错直接崩，很多人就放弃了。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-2*D, likes: 21, pinned:false, mine:true },
+      { id:'t6', board:'code', title:'为什么很多人宁愿用剪映也不用更专业的剪辑软件',
+        body:'不是专业软件不好，是学习成本太高。剪映把 90% 的常用操作放在第一屏，剩下 10% 藏起来，你根本不用学。\n\n做工具的核心是「让人不用学就会用」，不是「功能多」。',
+        author:{ nm:'做工具的人', ghid:null }, ts: now-3*D, likes: 17, pinned:false, mine:false },
+    ],
+    replies: [
+      { id:'r1', tid:'t1', body:'这个坑我也踩过，UUID 重复的时候游戏什么都不提示，就静静地把包丢掉，查了半小时。',
+        author:{ nm:'MC搬运工', ghid:null }, ts: now-1.5*H, likes: 4 },
+      { id:'r2', tid:'t1', body:'问一下，行为包里的 loot 表指向自己，挖掉真的会掉一个方块吗？我之前写的一直掉不出来。',
+        author:{ nm:'新手一枚', ghid:null }, ts: now-1*H, likes: 1 },
+      { id:'r3', tid:'t1', body:'@新手一枚 会的，前提是 loot 表的 name 要写 命名空间:方块id，不能只写 id。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-40*M, likes: 6 },
+      { id:'r4', tid:'t2', body:'UI 那块确实，Ore UI 是硬编码的，资源包改了也没用。游玩界面、创建世界那几个都是。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-6*H, likes: 3 },
+      { id:'r5', tid:'t3', body:'6 万行单文件……你是勇士。我超过 3000 行就开始拆了。',
+        author:{ nm:'游客2333', ghid:null }, ts: now-20*H, likes: 2 },
+      { id:'r6', tid:'t5', body:'真实。我朋友装个整合包崩了三次就直接不玩了。',
+        author:{ nm:'前端小王', ghid:null }, ts: now-1.5*D, likes: 5 },
+      { id:'r7', tid:'t7', body:'第三点太对了。我一开始以为是端口没开，折腾一下午，结果是服务端自己崩了。',
+        author:{ nm:'MC搬运工', ghid:null }, ts: now-8*H, likes: 3 },
+      { id:'r8', tid:'t8', body:'请问加的是哪两个优化模组？我 888 的机器只能跑到 90 左右。',
+        author:{ nm:'手残党', ghid:null }, ts: now-3*H, likes: 1 },
+      { id:'r9', tid:'t8', body:'主要看内存给够没有，分配太少频繁 GC，帧数掉得比什么都快。',
+        author:{ nm:'模组老哥', ghid:null }, ts: now-2.5*H, likes: 4 },
+      { id:'r10', tid:'t9', body:'F3 + F4 可以切，不用打指令。不过确实不如弹框直观。',
+        author:{ nm:'开服小王', ghid:null }, ts: now-7*H, likes: 5 },
+      { id:'r11', tid:'t10', body:'免费模组太好用的话，平台自己那套就卖不动了。说白了是生意。',
+        author:{ nm:'游客2333', ghid:null }, ts: now-4*H, likes: 6 },
+      { id:'r12', tid:'t13', body:'补一句：有些模组两个平台都有，但配方和 ID 不通用，存档别乱换平台。',
+        author:{ nm:'山水创客', ghid:'Shan-ui721' }, ts: now-2*H, likes: 4 },
+      { id:'r13', tid:'t12', body:'终于分开了，之前基岩和 Java 混在一起看，找东西特别乱。',
+        author:{ nm:'MC搬运工', ghid:null }, ts: now-20*M, likes: 3 },
+    ]
+  };
+}
+
+let DB;
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.threads) && Array.isArray(d.replies)){
+        // 旧版把整个 MC 当一个板块，现在拆成四个专区，迁移一下
+        d.threads.forEach(t=>{
+          if(t.board === 'mc') t.board = 'mc-bedrock';
+          if(!BC[t.board]) t.board = 'chat';
+          (t.files||[]).forEach(f=>{ if(!f.state) f.state = 'approved'; });
+        });
+        d.replies.forEach(r=> (r.files||[]).forEach(f=>{ if(!f.state) f.state = 'approved'; }));
+        if(!d.settings) d.settings = { strict:true };
+        return d;
+      }
+    }
+  }catch(e){ console.warn('读取本地数据失败，用初始数据', e); }
+  return seed();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ console.warn('保存失败', e); }
+}
+DB = load();
+
+/* ============================================================
+   工具
+   ============================================================ */
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function ago(ts){
+  const d = Math.max(0, Date.now() - ts);
+  const M = 60000, H = 3600000, D = 86400000;
+  if(d < M) return '刚刚';
+  if(d < H) return Math.floor(d/M) + ' 分钟前';
+  if(d < D) return Math.floor(d/H) + ' 小时前';
+  if(d < 30*D) return Math.floor(d/D) + ' 天前';
+  const dt = new Date(ts);
+  return (dt.getMonth()+1) + '月' + dt.getDate() + '日';
+}
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(()=> t.classList.remove('on'), 1900);
+}
+const replyCount = tid => DB.replies.filter(r=>r.tid===tid).length;
+// 是不是"能管这条内容的人"：作者本人，或管理员
+const isMine = th => th.mine || (DB.me.ghid && th.author.ghid === DB.me.ghid) || isAdmin(DB.me);
+function canManageReply(r){
+  return (r.author.nm === DB.me.nm) || (r.author.ghid && r.author.ghid === DB.me.ghid) || isAdmin(DB.me);
+}
+
+/* ============================================================
+   两级审核：状态判定
+   ============================================================ */
+// 附件状态：pending（等你复核） / approved（已放行） / rejected（已驳回）
+function attState(f){
+  return f.state || 'approved';   // 老数据没有 state，视为已放行，不能让它突然消失
+}
+function attVisible(f, author){
+  const st = attState(f);
+  if(st === 'approved') return true;
+  if(isAdmin(DB.me)) return true;                       // 管理员看得到全部
+  return !!(author && author.nm === DB.me.nm);           // 作者自己看得到自己的
+}
+function pendingFiles(){
+  const out = [];
+  DB.threads.forEach(t=> (t.files||[]).forEach((f,i)=>{
+    if(attState(f) === 'pending') out.push({ f, i, tid:t.id, title:t.title, author:t.author, ts:t.ts, kind:'thread' });
+  }));
+  DB.replies.forEach(r=> (r.files||[]).forEach((f,i)=>{
+    if(attState(f) === 'pending'){
+      const t = DB.threads.find(x=>x.id===r.tid);
+      out.push({ f, i, tid:r.tid, title:t?t.title:'（帖子已删）', author:r.author, ts:r.ts, kind:'reply', rid:r.id });
+    }
+  }));
+  return out.sort((a,b)=> b.ts - a.ts);
+}
+
+/* ============================================================
+   风控：限流 / 去重 / 连击检测
+   ============================================================ */
+const GUARD = {
+  threadGap: 30000,   // 两次发帖间隔 30 秒
+  replyGap:  8000,    // 两次回复间隔 8 秒
+  burst:     12,      // 60 秒内最多 12 次写操作 → 判定为机器
+  burstWin:  60000,
+  banFor:    90000,   // 触发后锁 90 秒
+  last:      { thread:0, reply:0 },
+  hits:      [],      // 最近写操作时间戳
+  bannedUntil: 0,
+  lastBody:  ''       // 上一次内容，用于去重
+};
+
+function guardCheck(kind, body){
+  const now = Date.now();
+
+  // ① 已被锁
+  if(now < GUARD.bannedUntil){
+    return { ok:false, msg:'操作过于频繁，请等 ' + Math.ceil((GUARD.bannedUntil-now)/1000) + ' 秒' };
+  }
+
+  // ② 连击检测：短时间内大量写操作
+  GUARD.hits = GUARD.hits.filter(t => now - t < GUARD.burstWin);
+  if(GUARD.hits.length >= GUARD.burst){
+    GUARD.bannedUntil = now + GUARD.banFor;
+    GUARD.hits = [];
+    return { ok:false, msg:'检测到高频操作，已临时锁定 90 秒' };
+  }
+
+  // ③ 间隔限制
+  const gap = kind === 'thread' ? GUARD.threadGap : GUARD.replyGap;
+  const waited = now - (GUARD.last[kind] || 0);
+  if(waited < gap){
+    return { ok:false, msg:'太快了，还要等 ' + Math.ceil((gap-waited)/1000) + ' 秒' };
+  }
+
+  // ④ 内容去重（同样的话不连发）
+  const norm = String(body||'').replace(/\s+/g,'').trim();
+  if(norm && norm === GUARD.lastBody){
+    return { ok:false, msg:'刚发过一模一样的内容了' };
+  }
+
+  return { ok:true };
+}
+
+function guardPass(kind, body){
+  GUARD.last[kind] = Date.now();
+  GUARD.hits.push(Date.now());
+  GUARD.lastBody = String(body||'').replace(/\s+/g,'').trim();
+}
+
+/* ============================================================
+   审核 bot：上传文件安检
+   ============================================================ */
+const BOT = {
+  // 一律拒绝：可执行 / 安装包
+  denyExt: ['apk','apks','xapk','aab','ipa','exe','msi','dmg','pkg','deb','rpm',
+            'bat','cmd','com','scr','vbs','ps1','jar','app','dll','so'],
+  // 允许：资源包 / 文档 / 图片 / 源码
+  allowExt: ['zip','mcpack','mcaddon','mcworld','mctemplate','mcstructure',
+             'png','jpg','jpeg','gif','webp','bmp','json','txt','md','log','csv',
+             'pdf','js','html','htm','css','xml','yml','yaml','java','py','c','cpp','h'],
+  // 文件名 / 内容里的危险词
+  denyWords: ['破解','破解版','外挂','作弊','免费内购','内购破解','无限金币','无限钻石',
+              '加速器外挂','脱机版','私服','一键刷','秒刷','卡密','激活码生成',
+              'crack','keygen','patched','modmenu','mod menu','cheatengine','gameguardian'],
+  maxOne: 2 * 1024 * 1024,        // 单文件 2MB
+  maxTotal: 3 * 1024 * 1024,      // 所有附件合计 3MB（localStorage 存得下）
+};
+
+const MAGIC = {
+  png:  [0x89,0x50,0x4E,0x47],
+  jpg:  [0xFF,0xD8,0xFF],
+  gif:  [0x47,0x49,0x46],
+  pdf:  [0x25,0x50,0x44,0x46],
+  zip:  [0x50,0x4B,0x03,0x04],
+};
+
+function extOf(name){
+  const m = String(name||'').toLowerCase().match(/\.([a-z0-9]+)$/);
+  return m ? m[1] : '';
+}
+function fmtSize(b){
+  if(b < 1024) return b + ' B';
+  if(b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+  return (b/1024/1024).toFixed(1) + ' MB';
+}
+function usedBytes(){
+  let n = 0;
+  DB.threads.forEach(t => (t.files||[]).forEach(f => n += (f.data||'').length));
+  DB.replies.forEach(r => (r.files||[]).forEach(f => n += (f.data||'').length));
+  return n;
+}
+
+/**
+ * 审核一个文件
+ * @param {File} file
+ * @param {Uint8Array} head 前 8 字节
+ * @param {string} spot 二进制转成的 latin1 字符串（用于查 zip 内部结构）
+ * @returns {{level:'pass'|'warn'|'deny', title:string, reasons:string[]}}
+ */
+function botScan(file, head, spot){
+  const ext = extOf(file.name);
+  const reasons = [];
+  let posNote = '';   // 正面发现，用来当通过理由
+
+  // ① 扩展名黑名单
+  if(BOT.denyExt.indexOf(ext) >= 0){
+    return { level:'deny', title:'这是安装包，不能上传',
+      reasons:[`「.${ext}」是应用程序安装包。论坛只收自己做的文件，官方安装包请放官网链接。`] };
+  }
+
+  // ② 文件名危险词
+  const lowName = String(file.name).toLowerCase();
+  const hitWord = BOT.denyWords.find(w => lowName.indexOf(w.toLowerCase()) >= 0);
+  if(hitWord){
+    return { level:'deny', title:'文件名有问题',
+      reasons:[`文件名里含「${hitWord}」，这类内容一律不收。`] };
+  }
+
+  // ③ 大小
+  if(file.size > BOT.maxOne){
+    return { level:'deny', title:'文件太大',
+      reasons:[`单个文件上限 ${fmtSize(BOT.maxOne)}，你这个 ${fmtSize(file.size)}。`] };
+  }
+  if(usedBytes() + file.size > BOT.maxTotal){
+    return { level:'deny', title:'存储空间不够',
+      reasons:[`论坛本地存储总共只能用 ${fmtSize(BOT.maxTotal)}，现在已用 ${fmtSize(usedBytes())}。`] };
+  }
+
+  // ④ 冒充检测：扩展名说是图片，文件头却不对
+  const typeByMagic = (()=>{
+    for(const k in MAGIC){
+      const sig = MAGIC[k];
+      if(sig.every((v,i)=> head[i] === v)) return k;
+    }
+    return null;
+  })();
+  const isImageExt = ['png','jpg','jpeg','gif','webp','bmp'].indexOf(ext) >= 0;
+  if(isImageExt){
+    // 扩展名对应的真实类型
+    const wantType = ext === 'jpg' ? 'jpg' : ext === 'jpeg' ? 'jpg'
+                   : ext === 'gif' ? 'gif' : ext === 'png' ? 'png' : null;
+    if(wantType && typeByMagic && typeByMagic !== wantType){
+      return { level:'deny', title:'伪造的图片',
+        reasons:[`扩展名写的是 .${ext}，但文件头是 ${typeByMagic}。改了后缀也看得出。`] };
+    }
+    if(wantType && !typeByMagic){
+      return { level:'warn', title:'图片头对不上',
+        reasons:[`扩展名是 .${ext}，但文件头不像标准 ${wantType.toUpperCase()}，需要管理员确认。`] };
+    }
+  }
+
+  // ⑤ 关键：APK 就是 zip，改个后缀照样能混进来 → 翻内部结构
+  if(typeByMagic === 'zip' && spot){
+    const apkMarks = ['AndroidManifest.xml','classes.dex','META-INF/CERT.RSA','META-INF/CERT.SF'];
+    const found = apkMarks.filter(m => spot.indexOf(m) >= 0);
+    if(found.length >= 1){
+      return { level:'deny', title:'这是安卓安装包（改了后缀）',
+        reasons:[`文件内部含有 ${found.join('、')}，说明它本质上是个 APK，只是把 .apk 改成了 .${ext}。改了后缀也认得出。`] };
+    }
+    // 资源包结构是「好迹象」，不能当成警告
+    if(spot.indexOf('manifest.json') >= 0) posNote = '检测到 manifest.json，是合法的资源包/附加包结构';
+  }
+
+  // ⑥ 扩展名不在白名单
+  if(BOT.allowExt.indexOf(ext) < 0){
+    return { level:'warn', title:'没见过的文件类型',
+      reasons:[`「.${ext || '无后缀'}」不在常用列表里，需要管理员人工看一眼才放出。`] };
+  }
+
+  // ⑦ 内容里的危险词（仅文本类）
+  const isText = ['txt','md','json','js','html','htm','css','xml','yml','yaml','csv','log','java','py','c','cpp','h'].indexOf(ext) >= 0;
+  if(isText && spot){
+    const low = spot.toLowerCase();
+    const w = BOT.denyWords.find(x => low.indexOf(x.toLowerCase()) >= 0);
+    if(w) return { level:'deny', title:'文件内容有问题',
+      reasons:[`文件正文里出现了「${w}」。`] };
+  }
+
+  if(reasons.length) return { level:'warn', title:'通过了，但有提示', reasons };
+  return { level:'pass', title:'审核通过',
+    reasons:[posNote || '没发现安装包、破解痕迹或可疑内容。'] };
+}
+
+/* ============================================================
+   状态
+   ============================================================ */
+let curBoard = 'all';
+let curSort  = 'new';
+let curQ     = '';
+let route    = { view:'list', tid:null };
+
+/* ============================================================
+   侧栏
+   ============================================================ */
+function renderNav(){
+  // 按显示顺序拼出侧栏：全部 → 聊天 → 我的世界(分组) → 4 个专区 → 程序 → 求助
+  const items = [];
+  items.push({ id:'all', nm:'全部讨论', c:'#2b303a' });
+  items.push(BC['chat']);
+  items.push({ id:'mc', nm:GROUPS.mc.nm, c:GROUPS.mc.c, isGroup:true });
+  BOARDS.filter(b=>b.g==='mc').forEach(b=> items.push({ ...b, sub:true }));
+  items.push(BC['game']);
+  items.push(BC['code']);
+  items.push(BC['help']);
+
+  document.getElementById('nav').innerHTML = items.map(b=>{
+    const n = DB.threads.filter(t=> inBoard(t, b.id)).length;
+    return `<button class="blk ${b.id===curBoard?'on':''} ${b.sub?'sub':''}" data-board="${b.id}" style="--c:${b.c}">
+      <span class="dot"></span><span>${esc(b.nm)}</span><span class="cnt">${n}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderMe(){
+  const nm = DB.me.ghid ? DB.me.nm : (DB.me.nm || '游客');
+  document.getElementById('mName').textContent = nm;
+  document.getElementById('mSub').textContent = DB.me.ghid
+    ? '已用 GitHub 登录 · @' + DB.me.ghid
+    : '未登录 · 可匿名发言';
+  document.getElementById('mAv').textContent = (nm || '游').slice(0,1).toUpperCase();
+  document.getElementById('mBadge').innerHTML = badgeHTML({ ghid: DB.me.ghid });
+  const btn = document.getElementById('ghBtn');
+  btn.classList.toggle('on', !!DB.me.ghid);
+  document.getElementById('ghTxt').textContent = DB.me.ghid ? '已登录' : '用 GitHub 登录';
+  try{ updateReviewBadge(); }catch(e){}
+}
+
+/* ============================================================
+   附件展示
+   ============================================================ */
+function filesHTML(files, canDel, author){
+  if(!files || !files.length) return '';
+  const admin = isAdmin(DB.me);
+  const rows = files.map((f,i)=>{
+    const st = attState(f);
+    if(!attVisible(f, author)) return '';          // 别人看不到待审/驳回的附件
+    const cls = st === 'pending' ? ' pending' : st === 'rejected' ? ' rejected' : '';
+    let right = '';
+    if(st === 'approved'){
+      right = `<a class="adl" data-dl="${i}">下载</a>`;
+    } else if(st === 'pending'){
+      right = `<span class="state">待审核</span>`;
+      if(admin) right += `<button class="vbtn ok" data-ok="${i}">通过</button>
+                          <button class="vbtn no" data-no="${i}">驳回</button>`;
+    } else {
+      right = `<span class="state">已驳回</span>`;
+      if(admin) right += `<button class="vbtn ok" data-ok="${i}">改为通过</button>`;
+    }
+    return `<div class="att${cls}">
+      <span class="aic">${st === 'rejected' ? '🚫' : st === 'pending' ? '⏳' : (f.level === 'warn' ? '⚠️' : '📄')}</span>
+      <span class="anm">${esc(f.name)}</span>
+      <span class="asz">${fmtSize(f.size)}</span>
+      ${right}
+      ${canDel ? `<button class="arm" data-delf="${i}">×</button>` : ''}
+    </div>`;
+  }).filter(Boolean);
+
+  if(!rows.length) return '';
+  return '<div style="margin-top:12px">' + rows.join('') + '</div>';
+}
+
+function downloadAtt(f){
+  const mime = f.type || 'application/octet-stream';
+  const a = document.createElement('a');
+  a.href = 'data:' + mime + ';base64,' + f.data;
+  a.download = f.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast('开始下载 ' + f.name);
+}
+
+/* ============================================================
+   游戏专区：官网下载墙
+   ============================================================ */
+function gamesWallHTML(){
+  return `
+  <div class="dlwall">
+    <div class="dlwall-hd">
+      <b>官网下载入口</b>
+      <span>全部指向游戏官方网站</span>
+    </div>
+    <div class="dlwall-note">
+      这里只放<b>官网链接</b>，不放安装包——安装包的版权属于各游戏公司，
+      论坛不托管、不转载。点卡片直接去官网，下的就是正版。
+    </div>
+    <div class="dlgrid">
+      ${GAMES.map(g=>`
+        <a class="gcard" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" style="--c:${g.c}">
+          <span class="gicon">${g.ic}</span>
+          <span class="ginfo">
+            <span class="gname">${esc(g.nm)}</span>
+            <span class="gnote">${esc(g.note)}</span>
+          </span>
+          <span class="garrow">↗</span>
+        </a>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   列表视图
+   ============================================================ */
+function renderList(){
+  const th = document.getElementById('ttl');
+  th.innerHTML = esc(boardName(curBoard)) + ' <i>' + (curQ ? '搜索「'+esc(curQ)+'」' : '共 ' + DB.threads.filter(t=>inBoard(t,curBoard)).length + ' 条') + '</i>';
+
+  let list = DB.threads.filter(t=> inBoard(t, curBoard));
+  if(curQ){
+    const q = curQ.toLowerCase();
+    list = list.filter(t => (t.title+' '+t.body).toLowerCase().includes(q));
+  }
+  const cmp = {
+    new:   (a,b)=> b.ts - a.ts,
+    hot:   (a,b)=> (b.likes + replyCount(b.id)*2) - (a.likes + replyCount(a.id)*2),
+    reply: (a,b)=> replyCount(b.id) - replyCount(a.id)
+  }[curSort];
+  list.sort((a,b)=>{
+    if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;   // 置顶永远在前
+    return cmp(a,b);
+  });
+
+  const v = document.getElementById('view');
+  const wall = (curBoard === 'game' && !curQ) ? gamesWallHTML() : '';
+  if(!list.length){
+    v.innerHTML = wall + `<div class="empty"><b>这里还没有帖子</b>${curQ ? '换个词再搜搜，或者发个新帖' : '来聊聊这些游戏吧'}</div>`;
+    return;
+  }
+
+  v.innerHTML = wall + '<div class="list">' + list.map(t=>{
+    const b = BC[t.board] || {c:'#888', nm:'其他'};
+    const rc = replyCount(t.id);
+    const likeOn = DB.liked.includes(t.id);
+    return `<div class="thread ${t.pinned?'pin':''}" data-tid="${t.id}" style="--c:${b.c}">
+      <div class="tbar"></div>
+      <div class="tmain">
+        <div class="trow1">
+          <span class="tboard" style="--c:${b.c}">${esc(b.nm)}</span>
+          ${t.pinned ? '<span class="pintag">置顶</span>' : ''}
+        </div>
+        <div class="ttitle" style="margin-top:6px">${esc(t.title)}</div>
+        <div class="texc">${esc(t.body).slice(0,140)}</div>
+        <div class="tmeta">
+          <span>${esc(t.author.nm)} ${badgeHTML(t.author)}</span>
+          <span>${ago(t.ts)}${t.editedAt?' · 已编辑':''}</span>
+          <div class="tstat" style="margin-left:auto">
+            ${(()=>{ const n=(t.files||[]).filter(f=>attVisible(f,t.author)).length; return n?`<span>📎 ${n}</span>`:''; })()}
+            <span>👍 ${t.likes}</span>
+            <span>💬 ${rc}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+/* ============================================================
+   详情视图
+   ============================================================ */
+function renderDetail(tid){
+  const t = DB.threads.find(x=>x.id===tid);
+  const v = document.getElementById('view');
+  if(!t){
+    v.innerHTML = '<div class="empty"><b>帖子不存在</b>可能已经被删了</div>';
+    document.getElementById('ttl').textContent = '帖子';
+    return;
+  }
+  const b = BC[t.board] || {c:'#888', nm:'其他'};
+  const rs = DB.replies.filter(r=>r.tid===tid).sort((a,b2)=>a.ts-b2.ts);
+  const likeOn = DB.liked.includes(t.id);
+  document.getElementById('ttl').innerHTML = '帖子详情 <i>' + esc(b.nm) + '</i>';
+
+  v.innerHTML = `
+  <button class="back" id="backBtn">← 返回列表</button>
+  <div class="post">
+    <div class="post-hd">
+      <div class="trow1">
+        <span class="tboard" style="--c:${b.c}">${esc(b.nm)}</span>
+        ${t.pinned?'<span class="pintag">置顶</span>':''}
+      </div>
+      <h1 class="ttitle" style="font-size:22px;margin-top:10px;line-height:1.4">${esc(t.title)}</h1>
+      <div class="who" style="margin-top:14px">
+        <div class="ava">${esc((t.author.nm||'游').slice(0,1))}</div>
+        <div><b>${esc(t.author.nm)}</b> ${badgeHTML(t.author)}
+          <span style="display:block;font-size:11.5px;color:var(--muted)">${ago(t.ts)}${t.editedAt?' · 已编辑':''}</span></div>
+      </div>
+    </div>
+    <div class="post-bd">${esc(t.body)}${filesHTML(t.files, isMine(t), t.author)}</div>
+    <div class="post-ft">
+      <button class="lk ${likeOn?'on':''}" id="likeBtn">👍 <span>${t.likes}</span></button>
+      ${isMine(t) ? `<button class="del" id="pinBtn" style="color:var(--ink2);margin-left:auto">${t.pinned?'取消置顶':'置顶'}</button>
+        <button class="del" id="editBtn" style="color:var(--ink2);margin-left:0">编辑</button>
+        <button class="del" id="delBtn" style="margin-left:0">删除</button>` : ''}
+    </div>
+  </div>
+
+  <div class="reply-hd">全部回复 <span class="n">${rs.length}</span></div>
+  ${rs.length ? rs.map((r,i)=>`
+    <div class="reply" data-rid="${r.id}">
+      <div class="who">
+        <div class="ava">${esc((r.author.nm||'游').slice(0,1))}</div>
+        <div><b>${esc(r.author.nm)}</b> ${badgeHTML(r.author)}</div>
+        <span class="floor" style="margin-left:auto">${i+1} 楼 · ${ago(r.ts)}</span>
+      </div>
+      <div class="rbody">${esc(r.body)}${filesHTML(r.files, canManageReply(r), r.author)}</div>
+      <div class="rft">
+        <button class="lk" data-rlike="${r.id}">👍 <span>${r.likes}</span></button>
+        ${canManageReply(r) ? `<button class="del" data-rdel="${r.id}">删除</button>` : ''}
+      </div>
+    </div>`).join('') : `<div class="empty" style="padding:34px 16px"><b>还没有人回复</b>说说你的看法</div>`}
+
+  <div class="composer">
+    <textarea id="rInput" placeholder="写回复…（Ctrl + Enter 发送）"></textarea>
+    <div class="cft">
+      <span class="hint">以「${esc(DB.me.nm)}」的身份发言</span>
+      <button class="send" id="rSend">回复</button>
+    </div>
+  </div>`;
+
+  document.getElementById('backBtn').onclick = ()=> go({view:'list'});
+
+  document.getElementById('likeBtn').onclick = ()=>{
+    const i = DB.liked.indexOf(tid);
+    if(i<0){ DB.liked.push(tid); t.likes++; } else { DB.liked.splice(i,1); t.likes--; }
+    save(); renderDetail(tid);
+  };
+
+  const pinBtn = document.getElementById('pinBtn');
+  if(pinBtn) pinBtn.onclick = ()=>{
+    t.pinned = !t.pinned;
+    save(); renderList(); renderDetail(tid);
+    toast(t.pinned ? '已置顶' : '已取消置顶');
+  };
+
+  const editBtn = document.getElementById('editBtn');
+  if(editBtn) editBtn.onclick = ()=> openNew(t);
+
+  const db = document.getElementById('delBtn');
+  if(db) db.onclick = ()=>{
+    if(!confirm('确定删掉这条帖子？回复也会一起消失。')) return;
+    DB.threads = DB.threads.filter(x=>x.id!==tid);
+    DB.replies = DB.replies.filter(r=>r.tid!==tid);
+    save(); toast('帖子已删除'); go({view:'list'});
+  };
+
+  // 附件：下载 / 删除
+  document.querySelectorAll('[data-dl]').forEach(el=>{
+    el.onclick = ev=>{
+      ev.stopPropagation();
+      const i = Number(el.dataset.dl);
+      const fs = (el.closest('.rbody') ? DB.replies.find(r=>r.id===el.closest('.reply').dataset.rid) : t) ;
+      const arr = el.closest('.rbody') && fs ? fs.files : t.files;
+      if(arr && arr[i]) downloadAtt(arr[i]);
+    };
+  });
+  document.querySelectorAll('[data-delf]').forEach(el=>{
+    el.onclick = ev=>{
+      ev.stopPropagation();
+      if(!confirm('删掉这个附件？')) return;
+      const i = Number(el.dataset.delf);
+      const isReply = !!el.closest('.rbody');
+      if(isReply){
+        const rid = el.closest('.reply').dataset.rid;
+        const r = DB.replies.find(x=>x.id===rid);
+        if(r && r.files) r.files.splice(i,1);
+      } else {
+        t.files.splice(i,1);
+      }
+      save(); renderDetail(tid); toast('附件已删除');
+    };
+  });
+
+  // 附件审批
+  function setAttState(el, st){
+    const isReply = !!el.closest('.rbody');
+    if(isReply){
+      const r = DB.replies.find(x=>x.id===el.closest('.reply').dataset.rid);
+      if(r && r.files){
+        const i = Number(el.dataset.ok !== undefined ? el.dataset.ok : el.dataset.no);
+        if(r.files[i]) r.files[i].state = st;
+      }
+    } else {
+      const i = Number(el.dataset.ok !== undefined ? el.dataset.ok : el.dataset.no);
+      if(t.files && t.files[i]) t.files[i].state = st;
+    }
+    save(); renderDetail(tid); updateReviewBadge();
+    toast(st === 'approved' ? '已放行' : '已驳回');
+  }
+  document.querySelectorAll('[data-ok]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); setAttState(el, 'approved'); };
+  });
+  document.querySelectorAll('[data-no]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); setAttState(el, 'rejected'); };
+  });
+
+  document.querySelectorAll('[data-rlike]').forEach(el=>{
+    el.onclick = ()=>{
+      const r = DB.replies.find(x=>x.id===el.dataset.rlike);
+      if(r){ r.likes++; save(); renderDetail(tid); }
+    };
+  });
+  document.querySelectorAll('[data-rdel]').forEach(el=>{
+    el.onclick = ()=>{
+      if(!confirm('删掉这条回复？')) return;
+      DB.replies = DB.replies.filter(x=>x.id!==el.dataset.rdel);
+      save(); toast('回复已删除'); renderDetail(tid);
+    };
+  });
+
+  const inp = document.getElementById('rInput');
+  const send = ()=>{
+    const body = inp.value.trim();
+    if(!body){ inp.focus(); return; }
+    if(body.length > 3000){ toast('回复太长了，3000 字以内'); return; }
+    const g = guardCheck('reply', body);
+    if(!g.ok){ toast(g.msg); return; }
+    DB.replies.push({ id:uid('r'), tid, body, author:{nm:DB.me.nm, ghid:DB.me.ghid}, ts:Date.now(), likes:0 });
+    guardPass('reply', body);
+    save(); renderDetail(tid);
+    toast('已发布');
+  };
+  document.getElementById('rSend').onclick = send;
+  inp.addEventListener('keydown', e=>{
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter') send();
+  });
+}
+
+/* ============================================================
+   审核台
+   ============================================================ */
+function updateReviewBadge(){
+  const btn = document.getElementById('rvBtn');
+  if(!isAdmin(DB.me)){ btn.style.display = 'none'; return; }
+  const n = pendingFiles().length;
+  btn.style.display = '';
+  document.getElementById('rvNum').textContent = n;
+  btn.style.background = n ? '#f0b400' : '#cfd5de';
+  btn.style.color = n ? '#1a1200' : '#5b6472';
+}
+
+function renderReview(){
+  const v = document.getElementById('view');
+  document.getElementById('ttl').innerHTML = '审核台 <i>第二道：人工深核</i>';
+
+  if(!isAdmin(DB.me)){
+    v.innerHTML = '<div class="empty"><b>只有管理员能进</b>先用管理员 GitHub 账号登录</div>';
+    return;
+  }
+
+  const list = pendingFiles();
+  const strict = DB.settings.strict;
+
+  v.innerHTML = `
+  <div class="review-top">
+    <h3>两级审核</h3>
+    <p>第一道是 bot：查扩展名、文件头、压缩包内部结构，拦住安装包和伪造文件。<br>
+       第二道就是你：bot 放行了也要你看过才公开。没过你这一关，附件一直挂着。</p>
+    <div class="rv-stat">
+      <div><b>${list.length}</b><span>待你复核</span></div>
+      <div><b>${DB.threads.reduce((n,t)=>n+(t.files||[]).length,0) + DB.replies.reduce((n,r)=>n+(r.files||[]).length,0)}</b><span>附件总数</span></div>
+      <div><b>${strict?'严格':'宽松'}</b><span>当前模式</span></div>
+    </div>
+    <div class="modetog">
+      <div class="mt-t">
+        <b>严格模式（推荐）</b>
+        所有附件都要你批。关掉后，bot 判为「通过」的直接放行，只有可疑的才留给你。
+      </div>
+      <div class="switch ${strict?'on':''}" id="strictSw"></div>
+    </div>
+  </div>
+  ${list.length ? list.map((it,k)=>`
+    <div class="rv-item">
+      <div class="rv-hd">
+        <span class="rvi">⏳</span>
+        <div class="rvn">
+          <div class="rvf">${esc(it.f.name)}</div>
+          <div class="rvm">
+            ${fmtSize(it.f.size)} · ${esc(it.author.nm)} 发布到「${esc(it.title)}」· ${ago(it.ts)}
+            ${it.kind === 'reply' ? ' · 来自回复' : ''}
+          </div>
+        </div>
+      </div>
+      <div class="rv-bot" style="--bc:${it.f.level==='warn'?'#e8a317':'#2eb872'};
+           --bgc:${it.f.level==='warn'?'#fffbe8':'#f0fbf5'};
+           --btc:${it.f.level==='warn'?'#7a5c00':'#146b41'}">
+        <b>bot 结论：${it.f.level === 'warn' ? '有提示' : '通过'}</b>
+        ${it.f.level === 'warn' ? '——扩展名不在常用列表或文件头有疑点，需要你判断。' : '——没发现安装包或伪造痕迹，但仍要你看一眼。'}
+      </div>
+      <div class="rv-act">
+        <button class="vbtn ok" data-rvok="${k}">✓ 通过</button>
+        <button class="vbtn no" data-rvno="${k}">✕ 驳回</button>
+        <a class="link" data-rvgo="${k}">去看看原帖 →</a>
+      </div>
+    </div>`).join('')
+  : '<div class="rv-none"><b>没有待审的附件</b><span>清空了。有新附件进来会出现在这里。</span></div>'}`;
+
+  const sw = document.getElementById('strictSw');
+  if(sw) sw.onclick = ()=>{
+    DB.settings.strict = !DB.settings.strict;
+    save(); renderReview(); toast(DB.settings.strict ? '已切到严格模式' : '已切到宽松模式');
+  };
+
+  v.querySelectorAll('[data-rvok]').forEach(el=>{
+    el.onclick = ()=>{
+      const it = pendingFiles()[Number(el.dataset.rvok)];
+      if(!it) return;
+      it.f.state = 'approved';
+      save(); renderReview(); updateReviewBadge(); toast('已放行');
+    };
+  });
+  v.querySelectorAll('[data-rvno]').forEach(el=>{
+    el.onclick = ()=>{
+      const it = pendingFiles()[Number(el.dataset.rvno)];
+      if(!it) return;
+      it.f.state = 'rejected';
+      save(); renderReview(); updateReviewBadge(); toast('已驳回');
+    };
+  });
+  v.querySelectorAll('[data-rvgo]').forEach(el=>{
+    el.onclick = ()=>{
+      const it = pendingFiles()[Number(el.dataset.rvgo)];
+      if(it) go({view:'detail', tid:it.tid});
+    };
+  });
+}
+
+/* ============================================================
+   全屏更新日志
+   ============================================================ */
+const CHANGELOG = [
+  { v:'0.5', date:'2026-12-14 18:50', c:'#7c5cff',
+    ttl:'两级审核上线',
+    items:[
+      ['new','审核台：管理员专用，一处清完所有待审附件'],
+      ['new','附件三种状态：待审核 / 已通过 / 已驳回'],
+      ['new','严格模式开关：bot 放行的也要人工确认'],
+      ['new','顶栏显示待审数量角标'],
+      ['new','旧附件自动迁移为「已通过」，不会突然消失'],
+      ['fix','正常资源包因含 manifest.json 被误判成可疑'],
+      ['fix','发帖后弹窗里的附件预览没清干净'],
+    ]},
+  { v:'0.4', date:'2026-12-14 18:04', c:'#0e8a8a',
+    ttl:'上传功能与审核 bot',
+    items:[
+      ['new','发帖可带附件，最多 3 个，单个 2 MB'],
+      ['new','审核 bot：查扩展名、文件头、压缩包内部结构三道'],
+      ['new','识破改了后缀的 APK（查 AndroidManifest.xml、classes.dex）'],
+      ['new','游戏专区：9 个游戏官网下载链接卡片墙'],
+      ['new','上传前必须勾选「只允许上传自己做的文件」确认框'],
+      ['fix','伪造图片检测：改成比对扩展名与文件头是否一致'],
+    ]},
+  { v:'0.3', date:'2026-12-14 14:10', c:'#d97b26',
+    ttl:'管理员与风控',
+    items:[
+      ['new','GitHub 登录徽标与管理员金色标签'],
+      ['new','管理员能删任何人的帖子和回复'],
+      ['new','风控：发帖间隔 30 秒、回复间隔 8 秒'],
+      ['new','内容去重：一模一样的话不能连发'],
+      ['new','连击检测：60 秒内 12 次写操作锁定 90 秒'],
+      ['new','本地模拟登录，等真正的后端'],
+    ]},
+  { v:'0.2', date:'2026-12-14 13:35', c:'#2eb872',
+    ttl:'我的世界拆成四个专区',
+    items:[
+      ['new','基岩版 / Java 版 / 网易版 / 模组专区'],
+      ['new','「我的世界」分组，点它看全部 MC 内容'],
+      ['tune','子专区缩进 + 引导线，四个版本各用一色'],
+      ['new','旧数据迁移：board:mc 自动归到基岩版'],
+      ['new','帖子从 6 条补到 14 条，各专区都有内容'],
+    ]},
+  { v:'0.1', date:'2026-12-14 13:00', c:'#3d434e',
+    ttl:'初版',
+    items:[
+      ['new','扁平风界面：零圆角、零阴影、零毛玻璃、零渐变'],
+      ['new','大色块侧栏，手机端改成横向色块条'],
+      ['new','发帖 / 回复 / 搜索 / 排序（最新 · 最热 · 回复多）'],
+      ['new','点赞、置顶、编辑、删除'],
+      ['new','昵称匿名发言，数据存浏览器本地'],
+    ]},
+];
+
+function renderChangelog(){
+  document.getElementById('clInner').innerHTML = CHANGELOG.map(v=>`
+    <div class="cl-item" style="--c:${v.c}">
+      <div class="cl-head">
+        <span class="cl-ver">v${v.v}</span>
+        <span class="cl-date">${v.date}</span>
+      </div>
+      <div class="cl-ttl">${esc(v.ttl)}</div>
+      <ul class="cl-list">
+        ${v.items.map(([k,txt])=>{
+          const map = { new:['new','新增'], fix:['fix','修复'], tune:['tune','调整'] }[k] || ['tune','调整'];
+          return `<li><span class="cl-tag ${map[0]}">${map[1]}</span><span>${esc(txt)}</span></li>`;
+        }).join('')}
+      </ul>
+    </div>`).join('')
+    + `<div class="cl-foot">
+        共 ${CHANGELOG.length} 个版本，全部发生在 2026-12-14 这一天。<br>
+        当前版本 v${CHANGELOG[0].v} · 还在迭代中
+       </div>`;
+}
+
+function openChangelog(){
+  renderChangelog();
+  document.getElementById('clScreen').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('clBody').scrollTop = 0;
+}
+function closeChangelog(){
+  document.getElementById('clScreen').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('clBtn').onclick = openChangelog;
+document.getElementById('clClose').onclick = closeChangelog;
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && document.getElementById('clScreen').classList.contains('on')) closeChangelog();
+});
+
+/* ============================================================
+   路由
+   ============================================================ */
+function go(r){
+  route = r;
+  if(r.view === 'detail') renderDetail(r.tid);
+  else if(r.view === 'review') renderReview();
+  else renderList();
+  updateReviewBadge();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+document.getElementById('nav').addEventListener('click', e=>{
+  const b = e.target.closest('[data-board]');
+  if(!b) return;
+  curBoard = b.dataset.board;
+  renderNav(); go({view:'list'});
+});
+
+document.getElementById('sortbar').addEventListener('click', e=>{
+  const b = e.target.closest('[data-sort]');
+  if(!b) return;
+  curSort = b.dataset.sort;
+  document.querySelectorAll('#sortbar button').forEach(x=>x.classList.toggle('on', x===b));
+  if(route.view==='list') renderList();
+});
+
+let qTimer = null;
+document.getElementById('q').addEventListener('input', e=>{
+  clearTimeout(qTimer);
+  qTimer = setTimeout(()=>{
+    curQ = e.target.value.trim();
+    if(route.view !== 'list') route = {view:'list'};
+    renderList();
+  }, 160);
+});
+
+document.getElementById('view').addEventListener('click', e=>{
+  const t = e.target.closest('[data-tid]');
+  if(t) go({view:'detail', tid:t.dataset.tid});
+});
+
+/* ---- 发帖弹窗 ---- */
+const mNew = document.getElementById('mNew');
+let pickBoard = 'chat';
+
+let editing = null;   // 正在编辑的帖子（null = 发新帖）
+
+function openNew(editThread){
+  editing = editThread || null;
+  const fallback = GROUPS[curBoard] ? 'mc-bedrock' : (curBoard === 'all' ? 'chat' : curBoard);
+  pickBoard = editing ? editing.board : fallback;
+  document.getElementById('pick').innerHTML = BOARDS.map(b=>
+    `<button data-pick="${b.id}" class="${b.id===pickBoard?'on':''}" style="--c:${b.c}">${esc(b.nm)}</button>`
+  ).join('');
+  document.getElementById('newTitle').textContent = editing ? '编辑帖子' : '发新帖';
+  document.getElementById('fTitle').value = editing ? editing.title : '';
+  document.getElementById('fBody').value  = editing ? editing.body  : '';
+  document.getElementById('fOk').textContent = editing ? '保存' : '发布';
+  pending = []; renderPending();
+  document.getElementById('agree').checked = false;
+  document.getElementById('botOut').innerHTML = '';
+  document.getElementById('fOk').disabled = !(editing);
+  mNew.classList.add('on');
+  setTimeout(()=> {
+    const el = document.getElementById('fTitle');
+    el.focus();
+    if(editing) el.setSelectionRange(el.value.length, el.value.length);
+  }, 60);
+}
+document.getElementById('rvBtn').onclick = ()=> go({view:'review'});
+document.getElementById('writeBtn').onclick = ()=> openNew();
+
+document.getElementById('pick').addEventListener('click', e=>{
+  const b = e.target.closest('[data-pick]');
+  if(!b) return;
+  pickBoard = b.dataset.pick;
+  document.querySelectorAll('#pick button').forEach(x=>x.classList.toggle('on', x===b));
+});
+
+function checkOk(){
+  const t = document.getElementById('fTitle').value.trim();
+  const b = document.getElementById('fBody').value.trim();
+  let ok = !!(t && b);
+  // 带附件时必须勾选确认
+  if(pending.length && !document.getElementById('agree').checked) ok = false;
+  document.getElementById('fOk').disabled = !ok;
+}
+document.getElementById('fTitle').addEventListener('input', checkOk);
+document.getElementById('fBody').addEventListener('input', checkOk);
+
+document.getElementById('fOk').onclick = ()=>{
+  const title = document.getElementById('fTitle').value.trim();
+  const body  = document.getElementById('fBody').value.trim();
+  if(!title || !body) return;
+
+  if(!editing){
+    const g = guardCheck('thread', title + body);
+    if(!g.ok){ toast(g.msg); return; }
+  }
+  if(editing){
+    editing.title = title;
+    editing.body  = body;
+    editing.board = pickBoard;
+    editing.editedAt = Date.now();
+    save();
+    mNew.classList.remove('on');
+    renderNav();
+    if(route.view === 'detail' && route.tid === editing.id) renderDetail(editing.id);
+    else go({view:'list'});
+    toast('已保存修改');
+    editing = null;
+    return;
+  }
+  DB.threads.push({
+    id: uid('t'), board: pickBoard, title, body,
+    author: { nm: DB.me.nm, ghid: DB.me.ghid },
+    ts: Date.now(), likes: 0, pinned: false, mine: true,
+    files: pending.slice()
+  });
+  const hadFiles = pending.length;
+  pending = []; renderPending();
+  save();
+  guardPass('thread', title + body);
+  mNew.classList.remove('on');
+  curBoard = pickBoard; curQ = ''; document.getElementById('q').value = '';
+  renderNav(); go({view:'list'});
+  toast(hadFiles ? '发帖成功，带了 ' + hadFiles + ' 个附件' : '发帖成功');
+};
+
+/* ---- 昵称弹窗 ---- */
+const mNameBox = document.getElementById('mName');
+document.getElementById('nameBtn').onclick = ()=>{
+  document.getElementById('nInput').value = (DB.me.nm && DB.me.nm !== '游客') ? DB.me.nm : '';
+  mNameBox.classList.add('on');
+  setTimeout(()=> document.getElementById('nInput').focus(), 60);
+};
+document.getElementById('nOk').onclick = ()=>{
+  const v = document.getElementById('nInput').value.trim();
+  if(!v){ toast('昵称不能为空'); return; }
+  DB.me.nm = v.slice(0,16);
+  save(); renderMe(); mNameBox.classList.remove('on');
+  toast('昵称已改成「' + DB.me.nm + '」');
+  if(route.view === 'detail') renderDetail(route.tid); else renderList();
+};
+
+/* ---- GitHub 登录（占位，等后端） ---- */
+document.getElementById('ghBtn').onclick = ()=>{
+  if(DB.me.ghid){
+    if(!confirm('退出 GitHub 登录？退出后仍然可以匿名发言。')) return;
+    DB.me.ghid = null; DB.me.nm = '游客';
+    GUARD.last = { thread:0, reply:0 }; GUARD.hits = []; GUARD.bannedUntil = 0;
+    save(); renderMe(); toast('已退出登录');
+    renderNav();
+    if(route.view === 'detail') renderDetail(route.tid); else renderList();
+    return;
+  }
+  document.getElementById('ghIn').value = DB.me.ghid || '';
+  document.getElementById('ghName').value = (DB.me.nm && DB.me.nm !== '游客') ? DB.me.nm : '';
+  document.getElementById('mGh').classList.add('on');
+};
+
+// 本地模拟登录（真登录要等后端）
+document.getElementById('ghDo').onclick = ()=>{
+  const gh = document.getElementById('ghIn').value.trim().replace(/^@/,'');
+  if(!gh){ toast('先填个 GitHub 用户名'); return; }
+  if(!/^[A-Za-z0-9-]{1,39}$/.test(gh)){ toast('用户名只能是字母、数字、连字符'); return; }
+  const showName = document.getElementById('ghName').value.trim() || gh;
+  DB.me.ghid = gh;
+  DB.me.nm = showName.slice(0,16);
+  save(); renderMe();
+  document.getElementById('mGh').classList.remove('on');
+  toast(isAdmin(DB.me) ? '已登录 · 管理员权限已开启' : '已登录');
+  renderNav();
+  if(route.view === 'detail') renderDetail(route.tid); else renderList();
+};
+
+/* ---- 上传：选文件 → 过审 → 挂在帖子/回复上 ---- */
+let pending = [];        // 本次待上传的附件
+const upzone   = document.getElementById('upzone');
+const fileIn   = document.getElementById('fileInput');
+
+function renderPending(){
+  const box = document.getElementById('fileList');
+  box.innerHTML = pending.map((f,i)=>
+    `<div class="att"><span class="aic">📄</span>
+      <span class="anm">${esc(f.name)}</span>
+      <span class="asz">${fmtSize(f.size)}</span>
+      <button class="arm" data-rmf="${i}">×</button>
+    </div>`).join('');
+  box.querySelectorAll('[data-rmf]').forEach(b=>{
+    b.onclick = ()=>{
+      pending.splice(Number(b.dataset.rmf),1);
+      renderPending();
+      document.getElementById('botOut').innerHTML = '';
+      checkOk();
+    };
+  });
+  checkOk();
+}
+
+function showBot(res){
+  const map = {
+    pass:{ c:'#2eb872', bg:'#f0fbf5', t:'#146b41', ic:'✅' },
+    warn:{ c:'#e8a317', bg:'#fffbe8', t:'#7a5c00', ic:'⚠️' },
+    deny:{ c:'#d33b3b', bg:'#fdecec', t:'#8c1f1f', ic:'⛔' },
+  }[res.level];
+  document.getElementById('botOut').innerHTML =
+    `<div class="bot" style="--bc:${map.c};--bgc:${map.bg};--btc:${map.t}">
+       <span class="bic">${map.ic}</span>
+       <span><b>审核 bot：${esc(res.title)}</b><br>${res.reasons.map(esc).join('<br>')}</span>
+     </div>`;
+}
+
+function readFile(file){
+  const ext = extOf(file.name);
+  const waitAgree = !document.getElementById('agree').checked;
+
+  if(waitAgree && BOT.denyExt.indexOf(ext) >= 0){
+    showBot({ level:'deny', title:'先看清楚规定', reasons:['这是安装包，勾不勾选都不能传。官方安装包请到游戏专区点官网链接。'] });
+    return;
+  }
+  if(!document.getElementById('agree').checked){
+    showBot({ level:'warn', title:'还没确认', reasons:['请先勾选上面的确认框，声明这个文件是你自己做的。'] });
+    return;
+  }
+
+  if(pending.length >= 3){
+    showBot({ level:'deny', title:'附件太多了', reasons:['一条帖子最多带 3 个附件。'] });
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const dataURL = reader.result;
+    const b64 = String(dataURL).split(',')[1] || '';
+    const bin = atob(b64);
+    const head = new Uint8Array(8);
+    for(let i=0;i<Math.min(8,bin.length);i++) head[i] = bin.charCodeAt(i);
+    // zip 内部的目录名是明文，转成 latin1 方便搜
+    const spot = bin.length <= 2*1024*1024 ? bin : bin.slice(0, 2*1024*1024);
+
+    const res = botScan(file, head, spot);
+    showBot(res);
+    if(res.level === 'deny') return;
+    if(!(res.level === 'pass' && !DB.settings.strict)){
+      setTimeout(()=> {
+        const n = document.createElement('div');
+        n.className = 'bot';
+        n.style.cssText = '--bc:#3b7dd8;--bgc:#eef4fd;--btc:#1a3f6b;margin-top:8px';
+        n.innerHTML = '<span class="bic">🔎</span><span><b>第二道：等管理员复核</b><br>bot 放行不等于上线，附件会先挂起，管理员看过才公开。</span>';
+        document.getElementById('botOut').appendChild(n);
+      }, 0);
+    }
+
+    pending.push({
+      name: file.name, size: file.size, ext: extOf(file.name),
+      type: file.type || '', data: b64, level: res.level, at: Date.now(),
+      state: (res.level === 'pass' && !DB.settings.strict) ? 'approved' : 'pending'
+    });
+    renderPending();
+  };
+  reader.onerror = ()=> showBot({ level:'deny', title:'读不出来', reasons:['这个文件读不了，换一个试试。'] });
+  reader.readAsDataURL(file);
+}
+
+upzone.onclick = ()=> fileIn.click();
+fileIn.onchange = e=>{
+  const f = e.target.files && e.target.files[0];
+  if(f) readFile(f);
+  fileIn.value = '';
+};
+
+// 拖拽上传
+['dragenter','dragover'].forEach(ev=>{
+  upzone.addEventListener(ev, e=>{ e.preventDefault(); upzone.classList.add('drag'); });
+});
+['dragleave','drop'].forEach(ev=>{
+  upzone.addEventListener(ev, e=>{ e.preventDefault(); upzone.classList.remove('drag'); });
+});
+upzone.addEventListener('drop', e=>{
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) readFile(f);
+});
+
+document.getElementById('agree').addEventListener('change', checkOk);
+
+/* ---- 弹窗统一关闭 ---- */
+document.querySelectorAll('[data-close]').forEach(el=>{
+  el.onclick = ()=>{
+    el.closest('.mask').classList.remove('on');
+  };
+});
+document.querySelectorAll('.mask').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target === m) m.classList.remove('on'); });
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.mask.on').forEach(m=> m.classList.remove('on'));
+  }
+});
+
+/* ---- 启动 ---- */
+renderNav();
+renderMe();
+renderList();
+
+// 供自动化测试用
+window.__forum = {
+  DB: ()=>DB, go, renderList, renderDetail, renderNav, renderMe,
+  setMe:(nm,gh)=>{ DB.me.nm=nm; DB.me.ghid=gh; save(); renderMe(); },
+  reload:()=>{ DB = load(); renderNav(); renderMe(); renderList(); },
+  GUARD, guardCheck, guardPass, isAdmin, ADMINS,
+  BOT, botScan, GAMES, filesHTML,
+  setPending:(arr)=>{ pending = arr; renderPending(); },
+  readFile, pendingFiles, attState, updateReviewBadge, renderReview,
+  CHANGELOG, openChangelog, closeChangelog,
+  getPending:()=>pending,
+  reset:()=>{ localStorage.removeItem(KEY); DB = load(); renderNav(); renderMe(); renderList(); }
+};
+
+</script>
+</body>
+</html>
