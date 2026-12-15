@@ -1524,13 +1524,22 @@ function renderDetail(tid){
   const db = document.getElementById('delBtn');
   if(db) db.onclick = async ()=>{
     if(!confirm('确定删掉这条帖子？回复也会一起消失。')) return;
+    let closedOnly = false;
     if(CLOUD.on && t.gh){
       try{ await cloudApi('/issues/' + t.gh, { method:'DELETE' }); }
-      catch(e){ toast('删除失败：' + cloudErr(e)); return; }
+      catch(e){
+        // 组织仓库默认不让删 issue（要组织所有者先开权限）→ 退一步：关掉它，论坛里一样消失
+        if(e.code === 404 || e.code === 403){
+          try{
+            await cloudApi('/issues/' + t.gh, { method:'PATCH', body:{ state:'closed' } });
+            closedOnly = true;
+          }catch(e2){ toast('删除失败：' + cloudErr(e2)); return; }
+        } else { toast('删除失败：' + cloudErr(e)); return; }
+      }
     }
     DB.threads = DB.threads.filter(x=>x.id!==tid);
     DB.replies = DB.replies.filter(r=>r.tid!==tid);
-    save(); toast('帖子已删除'); go({view:'list'});
+    save(); toast(closedOnly ? '已从论坛删掉（GitHub 上已关闭）' : '帖子已删除'); go({view:'list'});
   };
 
   // 附件：下载 / 删除
