@@ -561,7 +561,7 @@ a{color:inherit;text-decoration:none}
       </button>
       <button class="tiny-btn" id="cloudBtn">☁ 云端同步</button>
       <button class="tiny-btn" id="nameBtn">改个昵称 →</button>
-      <button class="tiny-btn" id="clBtn">更新日志 v0.7 →</button>
+      <button class="tiny-btn" id="clBtn">更新日志 v0.8 →</button>
     </div>
   </aside>
 
@@ -1734,6 +1734,12 @@ function renderReview(){
    全屏更新日志
    ============================================================ */
 const CHANGELOG = [
+  { v:'0.8', date:'2026-12-15 18:45', c:'#1f7a4f',
+    ttl:'从「天河开发者」分享过来',
+    items:[
+      ['new','工作台点「分享到 bbs 论坛」→ 论坛自动弹出发帖框，标题和内容都填好'],
+      ['fix','手机浏览器上点分享没反应（window.open 被拦）'],
+    ]},
   { v:'0.7', date:'2026-12-15 07:45', c:'#1f7a4f',
     ttl:'接上 GitHub 云端后端',
     items:[
@@ -2244,6 +2250,23 @@ renderNav();
 renderMe();
 renderList();
 cloudInit();
+
+/* ---- 从「天河开发者」分享过来：#share=<base64 json> → 弹出发帖框并预填 ---- */
+(function(){
+  try{
+    const m = /^#share=(.+)$/.exec(location.hash || '');
+    if(!m) return;
+    const data = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+    try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+    setTimeout(function(){
+      openNew();
+      document.getElementById('fTitle').value = String(data.title || '').slice(0, 60);
+      document.getElementById('fBody').value = String(data.body || '').slice(0, 5000);
+      checkOk();
+      toast('已从「天河开发者」带过来，检查一下再发');
+    }, 350);
+  }catch(e){ console.warn('share 参数解析失败', e); }
+})();
 
 // 供自动化测试用
 window.__forum = {
