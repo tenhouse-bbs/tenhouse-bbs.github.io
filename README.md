@@ -1,31 +1,34 @@
 # 天河论坛
 
-扁平风格的轻量论坛，纯静态单文件。
+扁平风格的轻量论坛，前端在 GitHub Pages，**后端直接用本仓库的 Issues**。
 
 ## 访问
 
-https://tenhouse-bbs.github.io
+https://tenhouse-bbs.github.io  ·  https://github.com/tenhouse-bbs/tenhouse-bbs.github.io/issues
 
-## 状态
+## 后端怎么运转
 
-**前端 + 真实 GitHub 身份验证已上线，帖子数据仍然只存在本机浏览器。**
+| 论坛里的东西 | 存在 GitHub 哪 |
+|---|---|
+| 帖子 | 一个 Issue（标题 = 标题，正文 = 内容） |
+| 回复 | Issue 下面的一条评论 |
+| 板块 / 置顶 | 正文第一行的 `<!-- th-meta {...} -->` 注释 |
 
-- 登录：用 GitHub 令牌向 `api.github.com/user` 验证，拿到真实头像 / 用户名
-  - 登录流程：GitHub Settings → 生成 `read:user` 令牌 → 粘贴到登录框 → 验证
-  - 令牌只存在自己浏览器的 localStorage，退出登录即清除
-- 帖子 / 回复 / 附件：存 localStorage（换设备看不到，多人还不能互通）
+- 打开页面自动拉取：`GET /repos/.../issues` + `/issues/comments`
+- 5 分钟内走本地缓存，省接口额度（匿名 60 次/小时，登录 5000 次/小时）
+- 发帖 / 回复 / 编辑 / 删除 / 置顶：用你的 GitHub 令牌写回仓库
 
-## 已实现
+## 登录
 
-- 扁平风界面：零圆角、零阴影、零毛玻璃
-- 板块：随便聊聊 / 我的世界（基岩版·Java版·网易版·模组专区）/ 游戏专区 / 程序开发 / 求帮助
-- 发帖、回复、搜索、排序、点赞、置顶、编辑、删除
-- 附件上传 + 审核 bot（拦安装包、拦改后缀的 APK）
-- 两级审核：bot 先过，管理员在审核台复核
-- GitHub 真登录（README 所属组织 tenhouse-bbs）
-- 管理员徽标、风控限流
-- 全屏更新日志（v0.6）
+- 弹出框里点「打开 GitHub 令牌页面」，勾好 `read:user` + `public_repo`
+- 粘贴令牌 → 点「验证并登录」，向 `api.github.com/user` 验证身份
+- 令牌只存自己浏览器的 localStorage，退出即清除
 
-## 下一步
+## 已知限制
 
-帖子数据接云端（GitHub Issues 或 Cloudflare Workers + D1），实现多人互通。
+- 云端版暂不支持附件上传（附件功能仍保留在本地模式）
+- 点赞只在本机记
+
+## 更新日志
+
+见页面侧栏「更新日志 v0.7 →」。
