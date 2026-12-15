@@ -559,8 +559,9 @@ a{color:inherit;text-decoration:none}
         <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         <span id="ghTxt">用 GitHub 登录</span>
       </button>
+      <button class="tiny-btn" id="cloudBtn">☁ 云端同步</button>
       <button class="tiny-btn" id="nameBtn">改个昵称 →</button>
-      <button class="tiny-btn" id="clBtn">更新日志 v0.6 →</button>
+      <button class="tiny-btn" id="clBtn">更新日志 v0.7 →</button>
     </div>
   </aside>
 
@@ -663,8 +664,8 @@ a{color:inherit;text-decoration:none}
       <div style="border:1.5px solid var(--line2);padding:14px;margin-top:16px">
         <div class="gh-step">
           <b>① 去 GitHub 生成一个登录令牌（Token）</b>
-          <a class="gh-link" href="https://github.com/settings/tokens/new?scopes=read:user&description=%E5%A4%A9%E6%B2%B3%E8%AE%BA%E5%9D%9B%E7%99%BB%E5%BD%95" target="_blank" rel="noopener">打开 GitHub 令牌页面 →</a>
-          <p>页面里的 <b>Note</b> 和 <b>read:user</b> 已经帮你填好，滑到底点 <b>Generate token</b>，
+          <a class="gh-link" href="https://github.com/settings/tokens/new?scopes=read:user,public_repo&description=%E5%A4%A9%E6%B2%B3%E8%AE%BA%E5%9D%9B%E7%99%BB%E5%BD%95" target="_blank" rel="noopener">打开 GitHub 令牌页面 →</a>
+          <p>页面里的 <b>Note</b>、<b>read:user</b>、<b>public_repo</b> 已经帮你填好，滑到底点 <b>Generate token</b>，
           复制那串 <code>ghp_</code> 开头的字符。</p>
         </div>
         <div class="gh-step" style="margin-top:14px">
@@ -884,6 +885,126 @@ function save(){
   catch(e){ console.warn('保存失败', e); }
 }
 DB = load();
+
+/* ============================================================
+   云端：GitHub Issues 当后端
+   帖子 = 仓库里的一篇 Issue；回复 = Issue 评论
+   板块 / 置顶 写在正文第一行的 HTML 注释 meta 里，不出现在页面正文
+   ============================================================ */
+const CLOUD = { repo: 'tenhouse-bbs/tenhouse-bbs.github.io', on: false };
+
+function metaStr(o){ return '<!-- th-meta ' + JSON.stringify(o) + ' -->\n'; }
+function splitMeta(body){
+  const m = /^<!-- th-meta (\{[\s\S]*?\}) -->\s*\n?/.exec(body || '');
+  if(!m) return { meta: {}, text: body || '' };
+  let meta = {};
+  try{ meta = JSON.parse(m[1]); }catch(e){}
+  return { meta: meta, text: (body || '').slice(m[0].length) };
+}
+
+function cloudErr(e){
+  const c = e && e.code;
+  if(c === 401) return 'GitHub 登录过期了，重新登录一下';
+  if(c === 403) return '令牌权限不够（要勾 public_repo）或接口限流了';
+  if(c === 404) return '没找到仓库（现在这代没权限往 tenhouse-bbs 写）';
+  if(c === 422) return '内容被 GitHub 拒绝了（标题是不是空的）';
+  return (e && e.message) ? e.message : String(e);
+}
+
+function cloudApi(path, opts){
+  opts = opts || {};
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if(opts.body) headers['Content-Type'] = 'application/json';
+  if(DB.me && DB.me.token) headers['Authorization'] = 'Bearer ' + DB.me.token;
+  const init = { method: opts.method || 'GET', headers: headers };
+  if(opts.body) init.body = JSON.stringify(opts.body);
+  return fetch('https://api.github.com/repos/' + CLOUD.repo + path, init).then(function(r){
+    if(!r.ok){
+      const e = new Error('GitHub 返回 ' + r.status);
+      e.code = r.status;
+      throw e;
+    }
+    return r.status === 204 ? null : r.json();
+  });
+}
+
+function issueToThread(iss){
+  const sp = splitMeta(iss.body);
+  return {
+    id: 'gh-' + iss.number, gh: iss.number,
+    board: BC[sp.meta.board] ? sp.meta.board : 'chat',
+    title: iss.title, body: sp.text,
+    author: { nm: (iss.user && iss.user.login) || 'ghost', ghid: (iss.user && iss.user.login) || null },
+    ts: Date.parse(iss.created_at) || Date.now(),
+    likes: 0, pinned: !!sp.meta.pinned, mine: false
+  };
+}
+
+function commentToReply(c, tid){
+  const sp = splitMeta(c.body);
+  return {
+    id: 'ghc-' + c.id, tid: tid, body: sp.text,
+    author: { nm: (c.user && c.user.login) || 'ghost', ghid: (c.user && c.user.login) || null },
+    ts: Date.parse(c.created_at) || Date.now(), likes: 0
+  };
+}
+
+// 从 GitHub 拉全部帖子 + 回复，替换本地列表
+function cloudPull(){
+  return Promise.all([
+    cloudApi('/issues?state=open&per_page=100'),
+    cloudApi('/issues/comments?per_page=100&sort=created&direction=asc')
+  ]).then(function(res){
+    const issues = (res[0] || []).filter(function(x){ return !x.pull_request; });
+    const comments = res[1] || [];
+    const threads = issues.map(issueToThread);
+    const tidByNum = {};
+    threads.forEach(function(t){ tidByNum[t.gh] = t.id; });
+    const replies = [];
+    comments.forEach(function(c){
+      const num = Number(String(c.issue_url || '').split('/').pop());
+      if(tidByNum[num]) replies.push(commentToReply(c, tidByNum[num]));
+    });
+    DB.threads = threads;
+    DB.replies = replies;
+    DB.cloudAt = Date.now();
+    return DB;
+  });
+}
+
+function updateCloudTag(txt){
+  const el = document.getElementById('cloudBtn');
+  if(!el) return;
+  el.textContent = txt || (CLOUD.on ? '☁ 已连 GitHub 云端 · 点我刷新' : '☁ 云端未连接 · 点我重试');
+}
+
+function cloudRefresh(){
+  updateCloudTag('☁ 同步中…');
+  return cloudPull().then(function(){
+    CLOUD.on = true;
+    save();
+    renderNav(); renderMe();
+    if(route.view === 'detail') renderDetail(route.tid);
+    else if(route.view === 'review') renderReview();
+    else renderList();
+    updateCloudTag();
+    toast('已同步 GitHub 云端 · ' + DB.threads.length + ' 条帖子');
+    return true;
+  }).catch(function(e){
+    console.warn('云端同步失败', e);
+    updateCloudTag('☁ 云端没连上 · 点我重试');
+    return false;
+  });
+}
+
+function cloudInit(){
+  if(typeof fetch !== 'function'){ updateCloudTag('☁ 本地模式（无网络）'); return; }
+  // 5 分钟内刚同步过：直接用缓存，省接口额度（匿名 60 次/小时）
+  if(DB.cloudAt && (Date.now() - DB.cloudAt) < 5*60*1000){
+    CLOUD.on = true; updateCloudTag(); return;
+  }
+  cloudRefresh();
+}
 
 /* ============================================================
    工具
@@ -1383,8 +1504,15 @@ function renderDetail(tid){
   };
 
   const pinBtn = document.getElementById('pinBtn');
-  if(pinBtn) pinBtn.onclick = ()=>{
-    t.pinned = !t.pinned;
+  if(pinBtn) pinBtn.onclick = async ()=>{
+    const np = !t.pinned;
+    if(CLOUD.on && t.gh){
+      try{
+        await cloudApi('/issues/' + t.gh, { method:'PATCH', body:{
+          body: metaStr({ board: t.board, pinned: np }) + t.body }});
+      }catch(e){ toast('置顶失败：' + cloudErr(e)); return; }
+    }
+    t.pinned = np;
     save(); renderList(); renderDetail(tid);
     toast(t.pinned ? '已置顶' : '已取消置顶');
   };
@@ -1393,8 +1521,12 @@ function renderDetail(tid){
   if(editBtn) editBtn.onclick = ()=> openNew(t);
 
   const db = document.getElementById('delBtn');
-  if(db) db.onclick = ()=>{
+  if(db) db.onclick = async ()=>{
     if(!confirm('确定删掉这条帖子？回复也会一起消失。')) return;
+    if(CLOUD.on && t.gh){
+      try{ await cloudApi('/issues/' + t.gh, { method:'DELETE' }); }
+      catch(e){ toast('删除失败：' + cloudErr(e)); return; }
+    }
     DB.threads = DB.threads.filter(x=>x.id!==tid);
     DB.replies = DB.replies.filter(r=>r.tid!==tid);
     save(); toast('帖子已删除'); go({view:'list'});
@@ -1457,20 +1589,37 @@ function renderDetail(tid){
     };
   });
   document.querySelectorAll('[data-rdel]').forEach(el=>{
-    el.onclick = ()=>{
+    el.onclick = async ()=>{
       if(!confirm('删掉这条回复？')) return;
-      DB.replies = DB.replies.filter(x=>x.id!==el.dataset.rdel);
+      const rid = el.dataset.rdel;
+      if(CLOUD.on && String(rid).indexOf('ghc-') === 0){
+        try{ await cloudApi('/issues/comments/' + String(rid).slice(4), { method:'DELETE' }); }
+        catch(e){ toast('删除失败：' + cloudErr(e)); return; }
+      }
+      DB.replies = DB.replies.filter(x=>x.id!==rid);
       save(); toast('回复已删除'); renderDetail(tid);
     };
   });
 
   const inp = document.getElementById('rInput');
-  const send = ()=>{
+  const send = async ()=>{
     const body = inp.value.trim();
     if(!body){ inp.focus(); return; }
     if(body.length > 3000){ toast('回复太长了，3000 字以内'); return; }
     const g = guardCheck('reply', body);
     if(!g.ok){ toast(g.msg); return; }
+    if(CLOUD.on){
+      if(!DB.me.token){ toast('云端论坛：先登录 GitHub 再回复'); openGh(); return; }
+      if(!t.gh){ toast('这条帖子还在本地，没同步到云端'); return; }
+      try{
+        const c = await cloudApi('/issues/' + t.gh + '/comments', { method:'POST', body:{ body: body } });
+        DB.replies.push({ id:'ghc-' + c.id, tid, body, author:{nm:DB.me.nm, ghid:DB.me.ghid}, ts:Date.now(), likes:0 });
+        guardPass('reply', body);
+        save(); renderDetail(tid);
+        toast('已回复（已发到 GitHub）');
+      }catch(e){ toast('回复失败：' + cloudErr(e)); }
+      return;
+    }
     DB.replies.push({ id:uid('r'), tid, body, author:{nm:DB.me.nm, ghid:DB.me.ghid}, ts:Date.now(), likes:0 });
     guardPass('reply', body);
     save(); renderDetail(tid);
@@ -1585,6 +1734,15 @@ function renderReview(){
    全屏更新日志
    ============================================================ */
 const CHANGELOG = [
+  { v:'0.7', date:'2026-12-15 07:45', c:'#1f7a4f',
+    ttl:'接上 GitHub 云端后端',
+    items:[
+      ['new','帖子 = GitHub Issue，回复 = Issue 评论，所有人都能看到'],
+      ['new','打开页面自动同步；5 分钟内用本地缓存，省接口额度'],
+      ['new','侧栏加了「云端同步」按钮，可手动刷新'],
+      ['new','发帖 / 回复 / 编辑 / 删除 / 置顶 全部写到 GitHub'],
+      ['tune','云端版暂不支持附件上传'],
+    ]},
   { v:'0.6', date:'2026-12-14 22:15', c:'#1f7a4f',
     ttl:'改名天河论坛 · 真 GitHub 登录',
     items:[
@@ -1777,7 +1935,7 @@ function checkOk(){
 document.getElementById('fTitle').addEventListener('input', checkOk);
 document.getElementById('fBody').addEventListener('input', checkOk);
 
-document.getElementById('fOk').onclick = ()=>{
+document.getElementById('fOk').onclick = async ()=>{
   const title = document.getElementById('fTitle').value.trim();
   const body  = document.getElementById('fBody').value.trim();
   if(!title || !body) return;
@@ -1786,6 +1944,50 @@ document.getElementById('fOk').onclick = ()=>{
     const g = guardCheck('thread', title + body);
     if(!g.ok){ toast(g.msg); return; }
   }
+
+  /* —— 云端模式：写到 GitHub Issues —— */
+  if(CLOUD.on){
+    if(!DB.me.token){ toast('云端论坛：先点「用 GitHub 登录」再发帖'); openGh(); return; }
+    if(pending.length){ toast('云端版暂不支持附件，先把附件去掉'); return; }
+    const btn = document.getElementById('fOk');
+    btn.disabled = true;
+    try{
+      if(editing){
+        if(editing.gh){
+          await cloudApi('/issues/' + editing.gh, { method:'PATCH', body:{
+            title: title,
+            body: metaStr({ board: pickBoard, pinned: !!editing.pinned }) + body }});
+        }
+        editing.title = title; editing.body = body; editing.board = pickBoard; editing.editedAt = Date.now();
+        save(); mNew.classList.remove('on'); renderNav();
+        if(route.view === 'detail' && route.tid === editing.id) renderDetail(editing.id);
+        else go({view:'list'});
+        toast('已保存修改');
+        editing = null;
+      } else {
+        const iss = await cloudApi('/issues', { method:'POST', body:{
+          title: title,
+          body: metaStr({ board: pickBoard, pinned: false }) + body }});
+        DB.threads.push({
+          id: 'gh-' + iss.number, gh: iss.number, board: pickBoard, title, body,
+          author: { nm: DB.me.nm, ghid: DB.me.ghid },
+          ts: Date.now(), likes: 0, pinned: false, mine: true, files: []
+        });
+        guardPass('thread', title + body);
+        save(); mNew.classList.remove('on');
+        curBoard = pickBoard; curQ = ''; document.getElementById('q').value = '';
+        renderNav(); go({view:'list'});
+        toast('已发到 GitHub Issues');
+      }
+    }catch(e){
+      toast('发布失败：' + cloudErr(e));
+    }finally{
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  /* —— 本地模式（没连上云端时） —— */
   if(editing){
     editing.title = title;
     editing.body  = body;
@@ -1853,6 +2055,12 @@ function ghApplyUser(u, token){
   DB.me.token  = token;
 }
 
+function openGh(){
+  document.getElementById('ghTok').value = '';
+  document.getElementById('ghErr').textContent = '';
+  document.getElementById('mGh').classList.add('on');
+}
+
 document.getElementById('ghBtn').onclick = ()=>{
   if(DB.me.ghid){
     if(!confirm('退出 GitHub 登录？退出后仍然可以匿名发言。')) return;
@@ -1863,9 +2071,7 @@ document.getElementById('ghBtn').onclick = ()=>{
     if(route.view === 'detail') renderDetail(route.tid); else renderList();
     return;
   }
-  document.getElementById('ghTok').value = '';
-  document.getElementById('ghErr').textContent = '';
-  document.getElementById('mGh').classList.add('on');
+  openGh();
 };
 
 // 点「验证并登录」：令牌交给 GitHub 官方接口核验，通过才登录
@@ -2037,6 +2243,7 @@ document.addEventListener('keydown', e=>{
 renderNav();
 renderMe();
 renderList();
+cloudInit();
 
 // 供自动化测试用
 window.__forum = {
@@ -2048,6 +2255,7 @@ window.__forum = {
   setPending:(arr)=>{ pending = arr; renderPending(); },
   readFile, pendingFiles, attState, updateReviewBadge, renderReview,
   CHANGELOG, openChangelog, closeChangelog,
+  CLOUD, cloudPull, cloudApi, cloudInit, splitMeta, metaStr, issueToThread, commentToReply,
   getPending:()=>pending,
   reset:()=>{ localStorage.removeItem(KEY); DB = load(); renderNav(); renderMe(); renderList(); }
 };
