@@ -993,6 +993,7 @@ function cloudRefresh(){
   }).catch(function(e){
     console.warn('云端同步失败', e);
     updateCloudTag('☁ 云端没连上 · 点我重试');
+    toast('连不上 GitHub 云端（限流或网络），现在不是云端模式');
     return false;
   });
 }
@@ -1608,6 +1609,10 @@ function renderDetail(tid){
     if(body.length > 3000){ toast('回复太长了，3000 字以内'); return; }
     const g = guardCheck('reply', body);
     if(!g.ok){ toast(g.msg); return; }
+    if(!CLOUD.on && typeof fetch === 'function'){
+      const okc = await cloudRefresh();
+      if(!okc){ toast('连不上 GitHub 云端，回复没发出去，稍后再试'); return; }
+    }
     if(CLOUD.on){
       if(!DB.me.token){ toast('云端论坛：先登录 GitHub 再回复'); openGh(); return; }
       if(!t.gh){ toast('这条帖子还在本地，没同步到云端'); return; }
@@ -1951,6 +1956,12 @@ document.getElementById('fOk').onclick = async ()=>{
     if(!g.ok){ toast(g.msg); return; }
   }
 
+  /* 云端没连上（比如接口限流）→ 先重连一次；还不行就直接报错 */
+  if(!CLOUD.on && typeof fetch === 'function'){
+    const okc = await cloudRefresh();
+    if(!okc){ toast('连不上 GitHub 云端，这条没发出去，稍后再试'); return; }
+  }
+
   /* —— 云端模式：写到 GitHub Issues —— */
   if(CLOUD.on){
     if(!DB.me.token){ toast('云端论坛：先点「用 GitHub 登录」再发帖'); openGh(); return; }
@@ -2050,7 +2061,11 @@ function ghWhoAmI(token){
   }).then(r=>{
     if(r.status === 401){ const e = new Error('令牌无效或已过期'); e.code = 401; throw e; }
     if(!r.ok){ const e = new Error('GitHub 返回 ' + r.status); e.code = r.status; throw e; }
-    return r.json();
+    return r.json().then(function(u){
+      // GitHub 会在响应头里告诉我们这枚令牌有哪些权限
+      try{ u.__scopes = (r.headers && r.headers.get) ? (r.headers.get('x-oauth-scopes') || '') : ''; }catch(e){}
+      return u;
+    });
   });
 }
 
@@ -2096,6 +2111,10 @@ document.getElementById('ghDo').onclick = async ()=>{
     save(); renderMe();
     document.getElementById('mGh').classList.remove('on');
     toast(isAdmin(DB.me) ? '已登录 GitHub @' + u.login + ' · 管理员权限已开启' : '已登录 GitHub @' + u.login);
+    const sc = String(u.__scopes || '').toLowerCase();
+    if(sc && !/(^|,\s*)(public_repo|repo)(\s*,|$)/.test(sc)){
+      setTimeout(function(){ toast('注意：这枚令牌只有 [' + sc + '] 权限，只能看不能发帖（要勾 public_repo）'); }, 2200);
+    }
     renderNav();
     if(route.view === 'detail') renderDetail(route.tid); else renderList();
   }catch(e){
